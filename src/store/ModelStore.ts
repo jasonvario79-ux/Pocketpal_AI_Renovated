@@ -3221,7 +3221,10 @@ class ModelStore {
     }
   };
 
-  addLocalModel = async (localFilePath: string) => {
+  addLocalModel = async (
+    localFilePath: string,
+    modelType: ModelType = ModelType.LLM,
+  ): Promise<Model> => {
     const filename = localFilePath.split('/').pop(); // Extract filename from path
     if (!filename) {
       throw new Error('Invalid local file path');
@@ -3252,6 +3255,7 @@ class ModelStore {
       fullPath: localFilePath,
       isLocal: true, // Kept for backward compatibility
       origin: ModelOrigin.LOCAL,
+      modelType,
       defaultChatTemplate: {...defaultSettings.chatTemplate},
       chatTemplate: {...defaultSettings.chatTemplate},
       defaultStopWords: [...(defaultSettings?.completionParams?.stop || [])],
@@ -3265,13 +3269,51 @@ class ModelStore {
       this.refreshDownloadStatuses();
     });
 
-    // Get the MobX observable version — the plain `model` object was wrapped
-    // in a proxy when pushed into the observable array. We must pass the proxy
-    // so that mutations inside fetchAndPersistGGUFMetadata trigger reactivity.
+    // Projection files have a different GGUF metadata structure and must not
+    // be parsed as ordinary language models.
     const observableModel = this.models.find(m => m.id === model.id);
-    if (observableModel) {
+    if (observableModel && modelType !== ModelType.PROJECTION) {
       await this.fetchAndPersistGGUFMetadata(observableModel);
     }
+    if (!observableModel) {
+      throw new Error('Failed to register the imported local model');
+    }
+    return observableModel;
+  };
+
+  /**
+   * Attach a locally imported mmproj file to a local GGUF vision model.
+   * The native multimodal loader resolves the projector through the model's
+   * defaultProjectionModel field, just like downloaded Hugging Face projectors.
+   */
+  linkLocalProjectionModel = (
+    modelId: string,
+    projectionModelId: string,
+  ): boolean => {
+    const model = this.models.find(m => m.id === modelId);
+    const projectionModel = this.models.find(
+      m => m.id === projectionModelId,
+    );
+    if (
+      !model ||
+      !projectionModel ||
+      projectionModel.modelType !== ModelType.PROJECTION ||
+      model.modelType === ModelType.PROJECTION
+    ) {
+      return false;
+    }
+
+    runInAction(() => {
+      model.modelType = ModelType.VISION;
+      model.supportsMultimodal = true;
+      model.visionEnabled = true;
+      model.defaultProjectionModel = projectionModel.id;
+      model.compatibleProjectionModels = [projectionModel.id];
+      model.capabilities = [
+        ...new Set([...(model.capabilities ?? []), 'vision' as const]),
+      ];
+    });
+    return true;
   };
 
   updateModelChatTemplate = (

@@ -3291,9 +3291,7 @@ class ModelStore {
     projectionModelId: string,
   ): boolean => {
     const model = this.models.find(m => m.id === modelId);
-    const projectionModel = this.models.find(
-      m => m.id === projectionModelId,
-    );
+    const projectionModel = this.models.find(m => m.id === projectionModelId);
     if (
       !model ||
       !projectionModel ||

@@ -3295,6 +3295,8 @@ class ModelStore {
     const isLocalModel = (candidate: Model) =>
       candidate.isLocal || candidate.origin === ModelOrigin.LOCAL;
 
+    // Local pairing is an explicit user action; remote HF projectors are
+    // managed from repository metadata and must not be linked here.
     if (
       !model ||
       !projectionModel ||

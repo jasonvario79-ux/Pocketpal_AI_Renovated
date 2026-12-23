@@ -28,7 +28,7 @@ import {
 import {uiStore, modelStore, hfStore, UIStore, serverStore} from '../../store';
 
 import {L10nContext} from '../../utils';
-import {Model, ModelOrigin} from '../../utils/types';
+import {Model, ModelOrigin, ModelType} from '../../utils/types';
 import {isSafePathSegment} from '../../utils/pathGuard';
 import {excludeModelsFromBackup} from '../../utils/backupExclusion';
 import {ErrorState} from '../../utils/errors';
@@ -183,90 +183,190 @@ export const ModelsScreen: React.FC = observer(() => {
     setErrorToReport(null);
   };
 
+  const handleAddLocalProjectionModel = async (modelId: string) => {
+    if (isCopyingModel) {
+      return;
+    }
+
+    try {
+      const result = await pick({
+        type: Platform.OS === 'ios' ? 'public.data' : types.allFiles,
+      });
+      const file = result[0];
+      if (!file) {
+        return;
+      }
+
+      const pickedName = file.name || file.uri.split('/').pop();
+      let fileName = isSafePathSegment(pickedName, {allowBackslash: true})
+        ? pickedName
+        : `mmproj_${uuidv4()}.gguf`;
+      if (!/\\.gguf$/i.test(fileName) || !/mmproj/i.test(fileName)) {
+        Alert.alert(
+          'Select a projector file',
+          'Choose the GGUF vision projector file (its filename should contain “mmproj”).',
+        );
+        return;
+      }
+
+      const permanentDir = `${RNFS.DocumentDirectoryPath}/models/local`;
+      let permanentPath = `${permanentDir}/${fileName}`;
+      if (!(await RNFS.exists(permanentDir))) {
+        await RNFS.mkdir(permanentDir);
+      }
+      await excludeModelsFromBackup();
+
+      if (await RNFS.exists(permanentPath)) {
+        const choice = await new Promise<'replace' | 'keep' | 'cancel'>(
+          resolve => {
+            Alert.alert(
+              l10n.models.fileManagement.fileAlreadyExists,
+              l10n.models.fileManagement.fileAlreadyExistsMessage,
+              [
+                {text: l10n.models.fileManagement.replace, onPress: () => resolve('replace')},
+                {text: l10n.models.fileManagement.keepBoth, onPress: () => resolve('keep')},
+                {text: l10n.common.cancel, onPress: () => resolve('cancel'), style: 'cancel'},
+              ],
+            );
+          },
+        );
+        if (choice === 'cancel') {
+          return;
+        }
+        if (choice === 'replace') {
+          await RNFS.unlink(permanentPath);
+          modelStore.removeModelByFullPath(permanentPath);
+        } else {
+          let counter = 1;
+          const nameParts = fileName.split('.');
+          const ext = nameParts.pop() || 'gguf';
+          const name = nameParts.join('.');
+          do {
+            permanentPath = `${permanentDir}/${name}_${counter}.${ext}`;
+            counter++;
+          } while (await RNFS.exists(permanentPath));
+        }
+      }
+
+      setIsCopyingModel(true);
+      await RNFS.copyFile(file.uri, permanentPath);
+      const projectionModel = await modelStore.addLocalModel(
+        permanentPath,
+        ModelType.PROJECTION,
+      );
+      const linked = modelStore.linkLocalProjectionModel(
+        modelId,
+        projectionModel.id,
+      );
+      if (!linked) {
+        Alert.alert(
+          'Projector imported',
+          'The mmproj file was imported, but it could not be linked to the selected model. You can select it from the model’s projection settings.',
+        );
+      } else {
+        Alert.alert(
+          'Vision projector added',
+          'The mmproj file is attached. Select the model to load it with image support.',
+        );
+      }
+    } catch (e) {
+      Alert.alert(
+        l10n.models.fileManagement.copyFailed,
+        e instanceof Error ? e.message : String(e),
+      );
+    } finally {
+      setIsCopyingModel(false);
+    }
+  };
+
   const handleAddLocalModel = async () => {
     if (isCopyingModel) {
       return;
     }
 
-    pick({
-      type: Platform.OS === 'ios' ? 'public.data' : types.allFiles,
-    })
-      .then(async res => {
-        let [file] = res;
-        if (file) {
-          const pickedName = file.name || file.uri.split('/').pop();
-          let fileName = isSafePathSegment(pickedName, {allowBackslash: true})
-            ? pickedName
-            : `file_${uuidv4()}`;
+    try {
+      const result = await pick({
+        type: Platform.OS === 'ios' ? 'public.data' : types.allFiles,
+      });
+      const file = result[0];
+      if (!file) {
+        return;
+      }
 
-          const permanentDir = `${RNFS.DocumentDirectoryPath}/models/local`;
-          let permanentPath = `${permanentDir}/${fileName}`;
-          if (!(await RNFS.exists(permanentDir))) {
-            await RNFS.mkdir(permanentDir);
-          }
-          await excludeModelsFromBackup();
+      const pickedName = file.name || file.uri.split('/').pop();
+      const fileName = isSafePathSegment(pickedName, {allowBackslash: true})
+        ? pickedName
+        : `file_${uuidv4()}.gguf`;
+      if (!/\\.gguf$/i.test(fileName) || /mmproj/i.test(fileName)) {
+        Alert.alert(
+          'Select a language model',
+          'First select the main LLM GGUF file. You can add its mmproj projector in the next step.',
+        );
+        return;
+      }
 
-          if (await RNFS.exists(permanentPath)) {
-            const choice = await new Promise<'replace' | 'keep' | 'cancel'>(
-              resolve => {
-                Alert.alert(
-                  l10n.models.fileManagement.fileAlreadyExists,
-                  l10n.models.fileManagement.fileAlreadyExistsMessage,
-                  [
-                    {
-                      text: l10n.models.fileManagement.replace,
-                      onPress: () => resolve('replace'),
-                    },
-                    {
-                      text: l10n.models.fileManagement.keepBoth,
-                      onPress: () => resolve('keep'),
-                    },
-                    {
-                      text: l10n.common.cancel,
-                      onPress: () => resolve('cancel'),
-                      style: 'cancel',
-                    },
-                  ],
-                );
-              },
-            );
+      const permanentDir = `${RNFS.DocumentDirectoryPath}/models/local`;
+      let permanentPath = `${permanentDir}/${fileName}`;
+      if (!(await RNFS.exists(permanentDir))) {
+        await RNFS.mkdir(permanentDir);
+      }
+      await excludeModelsFromBackup();
 
-            switch (choice) {
-              case 'replace':
-                await RNFS.unlink(permanentPath);
-                modelStore.removeModelByFullPath(permanentPath);
-                break;
-              case 'keep':
-                let counter = 1;
-                const nameParts = fileName.split('.');
-                const ext = nameParts.length > 1 ? nameParts.pop() : '';
-                const name = nameParts.join('.');
-                do {
-                  permanentPath = `${permanentDir}/${name}_${counter}.${ext}`;
-                  counter++;
-                } while (await RNFS.exists(permanentPath));
-                break;
-              case 'cancel':
-                console.log('File copy cancelled by user');
-                return;
-            }
-          }
-
-          try {
-            setIsCopyingModel(true);
-            await RNFS.copyFile(file.uri, permanentPath);
-            await modelStore.addLocalModel(permanentPath);
-          } catch (e) {
+      if (await RNFS.exists(permanentPath)) {
+        const choice = await new Promise<'replace' | 'keep' | 'cancel'>(
+          resolve => {
             Alert.alert(
-              l10n.models.fileManagement.copyFailed,
-              e instanceof Error ? e.message : String(e),
+              l10n.models.fileManagement.fileAlreadyExists,
+              l10n.models.fileManagement.fileAlreadyExistsMessage,
+              [
+                {text: l10n.models.fileManagement.replace, onPress: () => resolve('replace')},
+                {text: l10n.models.fileManagement.keepBoth, onPress: () => resolve('keep')},
+                {text: l10n.common.cancel, onPress: () => resolve('cancel'), style: 'cancel'},
+              ],
             );
-          } finally {
-            setIsCopyingModel(false);
-          }
+          },
+        );
+        if (choice === 'cancel') {
+          return;
         }
-      })
-      .catch(e => console.log('No file picked, error: ', e.message));
+        if (choice === 'replace') {
+          await RNFS.unlink(permanentPath);
+          modelStore.removeModelByFullPath(permanentPath);
+        } else {
+          let counter = 1;
+          const nameParts = fileName.split('.');
+          const ext = nameParts.pop() || 'gguf';
+          const name = nameParts.join('.');
+          do {
+            permanentPath = `${permanentDir}/${name}_${counter}.${ext}`;
+            counter++;
+          } while (await RNFS.exists(permanentPath));
+        }
+      }
+
+      setIsCopyingModel(true);
+      await RNFS.copyFile(file.uri, permanentPath);
+      const importedModel = await modelStore.addLocalModel(permanentPath);
+
+      Alert.alert(
+        'Add vision projector?',
+        'If this GGUF model supports vision, you can optionally select its matching mmproj GGUF file now. Text-only models can skip this step.',
+        [
+          {text: 'Not now', style: 'cancel'},
+          {
+            text: 'Choose mmproj',
+            onPress: () => handleAddLocalProjectionModel(importedModel.id),
+          },
+        ],
+      );
+    } catch (e) {
+      Alert.alert(
+        l10n.models.fileManagement.copyFailed,
+        e instanceof Error ? e.message : String(e),
+      );
+    } finally {
+      setIsCopyingModel(false);
+    }
   };
 
   const activeModelId = modelStore.activeModel?.id;

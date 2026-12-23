@@ -385,7 +385,7 @@ jobs:
           echo "OK: prod bundle contains zero automation markers."
 
       - name: Verify the Plus store gate
-        run: scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
+        run: bash scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4

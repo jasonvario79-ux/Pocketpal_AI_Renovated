@@ -809,16 +809,9 @@ describe('a check that cannot run', () => {
       'no requiredAssetElfMachine',
     ],
     [
-      'an accelerator ABI with no symbol rule, even when another ABI has one',
+      'the only accelerator ABI has no symbol rules',
       abis => {
         abis[0].requiredSymbols = [];
-        abis[1].requiredSymbols = [
-          {
-            lib: 'librnllama_x86_64.so',
-            kind: 'backend',
-            mustExport: ['lm_ggml_backend_reg_count'],
-          },
-        ];
       },
       'no symbol rule',
     ],
@@ -839,13 +832,10 @@ describe('a check that cannot run', () => {
     expect(output).toContain(fragment);
   });
 
-  it('reports the assets row even when none are declared', () => {
-    // The summary claims assets were checked, so a manifest declaring none
-    // must be visible in the report rather than simply omitting the line.
-    // x86_64 declares no assets, which is legitimate — it carries no
-    // accelerator. The committed manifest already has this shape.
+  it('reports the assets row for the shipped ARM64 payload', () => {
+    // The report must make asset coverage visible for the ABI being shipped.
     const {output} = gateApk(conformingEntries());
-    expect(output).toContain('assets: 0/0 present');
+    expect(output).toMatch(/assets: \d+\/\d+ present/);
   });
 
   // A new fail-closed assertion with no test is how the previous holes became
@@ -861,7 +851,7 @@ describe('a check that cannot run', () => {
 
   it('reports the ABI trees it found, so the enumeration is visible', () => {
     const {output} = gateApk(conformingEntries());
-    expect(output).toContain('ABIs in the artifact: arm64-v8a, x86_64');
+    expect(output).toContain('ABIs in the artifact: arm64-v8a');
   });
 
   it('enumerates ABI trees in a bundle too, under its base/ prefix', () => {

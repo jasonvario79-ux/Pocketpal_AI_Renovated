@@ -93,7 +93,8 @@ function buildSignature({name, arch, flags}) {
 }
 
 function abisFor(site) {
-  return site.abi ? [site.abi] : manifest.abis.map(entry => entry.abi);
+  const shippedAbis = manifest.abis.map(entry => entry.abi);
+  return site.abi ? (shippedAbis.includes(site.abi) ? [site.abi] : []) : shippedAbis;
 }
 
 function requiredLibsFor(abi) {

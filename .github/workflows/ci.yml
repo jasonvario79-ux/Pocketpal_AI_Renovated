@@ -83,6 +83,9 @@ jobs:
       - name: Validate l10n files
         run: node scripts/validate-l10n.js
 
+      - name: Test embedded Python document generator
+        run: python3 -m unittest discover -s android/app/src/test/python -v
+
       # Step 4b: Verify font registration (I8 — every fontFamily must
       # be bundled on iOS + Android + listed in Info.plist UIAppFonts).
       - name: Verify font registration

@@ -34,7 +34,9 @@ export const TalentSection = observer(() => {
               const names = l10n.components.palSheet.talentNames;
               const descriptions = l10n.components.palSheet.talentDescriptions;
               const title =
-                names[engine.name as keyof typeof names] ?? engine.name;
+                names[engine.name as keyof typeof names] ??
+                engine.displayName ??
+                engine.name;
               const description =
                 descriptions[engine.name as keyof typeof descriptions] ??
                 engine.toToolDefinition().function.description;

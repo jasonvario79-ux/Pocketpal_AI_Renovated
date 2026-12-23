@@ -17,6 +17,7 @@ export interface WebSearchResultItem {
  */
 export type TalentResult =
   | {type: 'html'; html: string; title?: string; summary: string}
+  | {type: 'document'; title: string; fileName: string; filePath: string; format: 'docx' | 'pdf' | 'md' | 'txt'; mimeType: string; sizeBytes: number; summary: string}
   | {type: 'text'; summary: string; links?: string[]}
   | {
       type: 'search';
@@ -55,6 +56,7 @@ export interface TalentExecuteContext {
 
 export interface TalentEngine {
   readonly name: string;
+  readonly displayName?: string;
   /**
    * Optional hint for the n_ctx this talent tends to need room for. Read only
    * by the pal-load hint and the heavy-talent banner sub-copy; never moves a

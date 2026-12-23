@@ -41,7 +41,8 @@ export class DocumentGeneratorEngine implements TalentEngine {
     if (content.length > MAX_DOCUMENT_CHARS) {
       return {
         type: 'error',
-        summary: 'document_generator: content is too long. Split it into smaller documents.',
+        summary:
+          'document_generator: content is too long. Split it into smaller documents.',
         errorMessage: `content must be no longer than ${MAX_DOCUMENT_CHARS} characters`,
       };
     }

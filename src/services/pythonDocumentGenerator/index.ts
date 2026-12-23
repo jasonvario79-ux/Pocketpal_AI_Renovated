@@ -25,7 +25,9 @@ export const generateDocument = async (
   request: DocumentRequest,
 ): Promise<GeneratedDocument> => {
   if (Platform.OS !== 'android' || !NativePythonDocumentGenerator) {
-    throw new Error('The embedded Python document generator is available in the Android build only.');
+    throw new Error(
+      'The embedded Python document generator is available in the Android build only.',
+    );
   }
 
   const raw = await NativePythonDocumentGenerator.generateDocument(

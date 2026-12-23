@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Alert, View} from 'react-native';
+import {Alert, StyleSheet, View} from 'react-native';
 import {Button, Card, Text} from 'react-native-paper';
 import Share from 'react-native-share';
 import * as RNFS from '@dr.pogodin/react-native-fs';
@@ -14,6 +14,23 @@ interface GeneratedDocumentBubbleProps {
   mimeType: string;
   sizeBytes: number;
 }
+
+const styles = StyleSheet.create({
+  card: {
+    marginVertical: 8,
+  },
+  fileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  fileDetails: {
+    flex: 1,
+  },
+  shareButton: {
+    marginTop: 12,
+  },
+});
 
 const formatSize = (bytes: number): string => {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
@@ -33,7 +50,9 @@ export const GeneratedDocumentBubble: React.FC<
     try {
       const exists = await RNFS.exists(filePath);
       if (!exists) {
-        throw new Error('This generated file is no longer available. Please create it again.');
+        throw new Error(
+          'This generated file is no longer available. Please create it again.',
+        );
       }
       await Share.open({
         url: filePath.startsWith('file://') ? filePath : `file://${filePath}`,
@@ -52,13 +71,18 @@ export const GeneratedDocumentBubble: React.FC<
   };
 
   return (
-    <Card mode="outlined" style={{marginVertical: 8}} testID="generated-document-bubble">
+    <Card
+      mode="outlined"
+      style={styles.card}
+      testID="generated-document-bubble">
       <Card.Content>
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+        <View style={styles.fileRow}>
           <Text variant="headlineMedium">📄</Text>
-          <View style={{flex: 1}}>
+          <View style={styles.fileDetails}>
             <Text variant="titleMedium">{title}</Text>
-            <Text variant="bodySmall" numberOfLines={1}>{fileName}</Text>
+            <Text variant="bodySmall" numberOfLines={1}>
+              {fileName}
+            </Text>
             <Text variant="labelSmall">
               {format.toUpperCase()}
               {sizeBytes > 0 ? ` · ${formatSize(sizeBytes)}` : ''}
@@ -71,7 +95,7 @@ export const GeneratedDocumentBubble: React.FC<
           onPress={handleShare}
           loading={sharing}
           disabled={sharing}
-          style={{marginTop: 12}}
+          style={styles.shareButton}
           testID="generated-document-share">
           Share document
         </Button>

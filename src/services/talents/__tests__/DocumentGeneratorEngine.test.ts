@@ -46,7 +46,9 @@ describe('DocumentGeneratorEngine', () => {
 
   it('rejects empty title or content without calling Python', async () => {
     expect((await engine.execute({content: 'body'})).type).toBe('error');
-    expect((await engine.execute({title: 'Report', content: '  '})).type).toBe('error');
+    expect(
+      (await engine.execute({title: 'Report', content: '  '})).type,
+    ).toBe('error');
     expect(documentService.generateDocument).not.toHaveBeenCalled();
   });
 

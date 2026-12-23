@@ -81,14 +81,16 @@ describe('ModelStore local model path handling (#684)', () => {
       expect(modelStore.linkLocalProjectionModel(model.id, projection.id)).toBe(
         true,
       );
-      expect(model).toMatchObject({
+      // MobX wraps objects inserted into the observable model array.
+      const linkedModel = modelStore.models.find(m => m.id === model.id);
+      expect(linkedModel).toMatchObject({
         modelType: ModelType.VISION,
         supportsMultimodal: true,
         visionEnabled: true,
         defaultProjectionModel: projection.id,
         compatibleProjectionModels: [projection.id],
       });
-      expect(model.capabilities).toContain('vision');
+      expect(linkedModel?.capabilities).toContain('vision');
     });
 
     it('rejects a non-local base model', () => {

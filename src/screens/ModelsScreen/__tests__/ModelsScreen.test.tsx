@@ -292,7 +292,11 @@ describe('ModelsScreen', () => {
     ]);
 
     jest.spyOn(Alert, 'alert').mockImplementation((_, __, buttons) => {
-      buttons![0].onPress!();
+      // Only handle the existing-file confirmation. The new optional
+      // projector prompt has two buttons and should use its default behavior.
+      if (buttons?.length === 3) {
+        buttons[0].onPress?.();
+      }
     });
 
     const {getByTestId} = render(<ModelsScreen />);
@@ -337,8 +341,10 @@ describe('ModelsScreen', () => {
     ]);
 
     jest.spyOn(Alert, 'alert').mockImplementation((_, __, buttons) => {
-      // pressing "Cancel"
-      buttons![2].onPress!();
+      // Only handle the existing-file confirmation.
+      if (buttons?.length === 3) {
+        buttons[2].onPress?.();
+      }
     });
 
     const {getByTestId} = render(<ModelsScreen />);
@@ -377,8 +383,10 @@ describe('ModelsScreen', () => {
     ]);
 
     jest.spyOn(Alert, 'alert').mockImplementation((_, __, buttons) => {
-      // pressing "Keep Both"
-      buttons![1].onPress!();
+      // Only handle the existing-file confirmation.
+      if (buttons?.length === 3) {
+        buttons[1].onPress?.();
+      }
     });
 
     let counter = 1;

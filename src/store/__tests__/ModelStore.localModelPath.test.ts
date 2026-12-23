@@ -78,9 +78,9 @@ describe('ModelStore local model path handling (#684)', () => {
         modelStore.models = [model, projection];
       });
 
-      expect(
-        modelStore.linkLocalProjectionModel(model.id, projection.id),
-      ).toBe(true);
+      expect(modelStore.linkLocalProjectionModel(model.id, projection.id)).toBe(
+        true,
+      );
       expect(model).toMatchObject({
         modelType: ModelType.VISION,
         supportsMultimodal: true,
@@ -109,9 +109,9 @@ describe('ModelStore local model path handling (#684)', () => {
         modelStore.models = [model, projection];
       });
 
-      expect(
-        modelStore.linkLocalProjectionModel(model.id, projection.id),
-      ).toBe(false);
+      expect(modelStore.linkLocalProjectionModel(model.id, projection.id)).toBe(
+        false,
+      );
       expect(model.supportsMultimodal).not.toBe(true);
     });
 
@@ -129,9 +129,9 @@ describe('ModelStore local model path handling (#684)', () => {
         modelStore.models = [model, projection];
       });
 
-      expect(
-        modelStore.linkLocalProjectionModel(model.id, projection.id),
-      ).toBe(false);
+      expect(modelStore.linkLocalProjectionModel(model.id, projection.id)).toBe(
+        false,
+      );
       expect(model.supportsMultimodal).not.toBe(true);
     });
   });

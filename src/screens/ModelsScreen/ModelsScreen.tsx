@@ -223,9 +223,19 @@ export const ModelsScreen: React.FC = observer(() => {
               l10n.models.fileManagement.fileAlreadyExists,
               l10n.models.fileManagement.fileAlreadyExistsMessage,
               [
-                {text: l10n.models.fileManagement.replace, onPress: () => resolve('replace')},
-                {text: l10n.models.fileManagement.keepBoth, onPress: () => resolve('keep')},
-                {text: l10n.common.cancel, onPress: () => resolve('cancel'), style: 'cancel'},
+                {
+                  text: l10n.models.fileManagement.replace,
+                  onPress: () => resolve('replace'),
+                },
+                {
+                  text: l10n.models.fileManagement.keepBoth,
+                  onPress: () => resolve('keep'),
+                },
+                {
+                  text: l10n.common.cancel,
+                  onPress: () => resolve('cancel'),
+                  style: 'cancel',
+                },
               ],
             );
           },
@@ -319,9 +329,19 @@ export const ModelsScreen: React.FC = observer(() => {
               l10n.models.fileManagement.fileAlreadyExists,
               l10n.models.fileManagement.fileAlreadyExistsMessage,
               [
-                {text: l10n.models.fileManagement.replace, onPress: () => resolve('replace')},
-                {text: l10n.models.fileManagement.keepBoth, onPress: () => resolve('keep')},
-                {text: l10n.common.cancel, onPress: () => resolve('cancel'), style: 'cancel'},
+                {
+                  text: l10n.models.fileManagement.replace,
+                  onPress: () => resolve('replace'),
+                },
+                {
+                  text: l10n.models.fileManagement.keepBoth,
+                  onPress: () => resolve('keep'),
+                },
+                {
+                  text: l10n.common.cancel,
+                  onPress: () => resolve('cancel'),
+                  style: 'cancel',
+                },
               ],
             );
           },

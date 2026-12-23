@@ -197,11 +197,14 @@ export const ModelsScreen: React.FC = observer(() => {
         return;
       }
 
-      const pickedName = file.name || file.uri.split('/').pop();
-      let fileName = isSafePathSegment(pickedName, {allowBackslash: true})
-        ? pickedName
-        : `mmproj_${uuidv4()}.gguf`;
-      if (!/\\.gguf$/i.test(fileName) || !/mmproj/i.test(fileName)) {
+      const pickedName = file.name || file.uri.split('/').pop() || '';
+      // Do not sanitize an unidentified projector name into a generated
+      // mmproj filename: that would allow an unrelated file through.
+      if (
+        !isSafePathSegment(pickedName, {allowBackslash: true}) ||
+        !/\.gguf$/i.test(pickedName) ||
+        !/mmproj/i.test(pickedName)
+      ) {
         Alert.alert(
           'Select a projector file',
           'Choose the GGUF vision projector file (its filename should contain “mmproj”).',
@@ -209,6 +212,7 @@ export const ModelsScreen: React.FC = observer(() => {
         return;
       }
 
+      const fileName = pickedName;
       const permanentDir = `${RNFS.DocumentDirectoryPath}/models/local`;
       let permanentPath = `${permanentDir}/${fileName}`;
       if (!(await RNFS.exists(permanentDir))) {
@@ -303,11 +307,10 @@ export const ModelsScreen: React.FC = observer(() => {
         return;
       }
 
-      const pickedName = file.name || file.uri.split('/').pop();
-      const fileName = isSafePathSegment(pickedName, {allowBackslash: true})
-        ? pickedName
-        : `file_${uuidv4()}.gguf`;
-      if (!/\\.gguf$/i.test(fileName) || /mmproj/i.test(fileName)) {
+      const pickedName = file.name || file.uri.split('/').pop() || '';
+      // Reject projectors using the original picker name, before an unsafe
+      // filename is replaced with a safe fallback.
+      if (/mmproj/i.test(pickedName)) {
         Alert.alert(
           'Select a language model',
           'First select the main LLM GGUF file. You can add its mmproj projector in the next step.',
@@ -315,6 +318,11 @@ export const ModelsScreen: React.FC = observer(() => {
         return;
       }
 
+      // Preserve the existing support for local model files whose names do
+      // not end in .gguf; llama.rn validates the file contents when loading.
+      const fileName = isSafePathSegment(pickedName, {allowBackslash: true})
+        ? pickedName
+        : `file_${uuidv4()}.gguf`;
       const permanentDir = `${RNFS.DocumentDirectoryPath}/models/local`;
       let permanentPath = `${permanentDir}/${fileName}`;
       if (!(await RNFS.exists(permanentDir))) {

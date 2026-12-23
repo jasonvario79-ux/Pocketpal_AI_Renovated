@@ -3292,11 +3292,22 @@ class ModelStore {
   ): boolean => {
     const model = this.models.find(m => m.id === modelId);
     const projectionModel = this.models.find(m => m.id === projectionModelId);
+    const isLocalModel = (candidate: Model) =>
+      candidate.isLocal || candidate.origin === ModelOrigin.LOCAL;
+
     if (
       !model ||
       !projectionModel ||
+      !isLocalModel(model) ||
+      !isLocalModel(projectionModel) ||
+      !model.isDownloaded ||
+      !model.fullPath ||
+      !projectionModel.isDownloaded ||
+      !projectionModel.fullPath ||
       projectionModel.modelType !== ModelType.PROJECTION ||
-      model.modelType === ModelType.PROJECTION
+      model.modelType === ModelType.PROJECTION ||
+      model.modelType === ModelType.DRAFT ||
+      isDraftOnlyModel(model)
     ) {
       return false;
     }
@@ -3306,7 +3317,12 @@ class ModelStore {
       model.supportsMultimodal = true;
       model.visionEnabled = true;
       model.defaultProjectionModel = projectionModel.id;
-      model.compatibleProjectionModels = [projectionModel.id];
+      model.compatibleProjectionModels = [
+        ...new Set([
+          ...(model.compatibleProjectionModels ?? []),
+          projectionModel.id,
+        ]),
+      ];
       model.capabilities = [
         ...new Set([...(model.capabilities ?? []), 'vision' as const]),
       ];

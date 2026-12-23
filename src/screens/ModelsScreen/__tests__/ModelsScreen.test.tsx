@@ -127,6 +127,34 @@ describe('ModelsScreen', () => {
     });
   });
 
+  it('rejects an mmproj file as the main language model', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    (pick as jest.Mock).mockResolvedValue([
+      {uri: '/mock/mmproj.gguf', name: 'mmproj-model-f16.gguf'},
+    ]);
+
+    const {getByTestId} = render(<ModelsScreen />);
+    fireEvent.press(getByTestId('fab-group'));
+    await waitFor(() =>
+      expect(
+        getByTestId('local-fab', {includeHiddenElements: true}),
+      ).toBeTruthy(),
+    );
+
+    await act(async () => {
+      fireEvent.press(getByTestId('local-fab', {includeHiddenElements: true}));
+    });
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith(
+        'Select a language model',
+        expect.any(String),
+      ),
+    );
+    expect(RNFS.copyFile).not.toHaveBeenCalled();
+    expect(modelStore.addLocalModel).not.toHaveBeenCalled();
+  });
+
   describe('iOS backup exclusion of an imported model', () => {
     const modelsRoot = `${RNFS.DocumentDirectoryPath}/models`;
     const localDir = `${modelsRoot}/local`;

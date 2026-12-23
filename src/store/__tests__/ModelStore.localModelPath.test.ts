@@ -1,7 +1,7 @@
 jest.unmock('../../store');
 import {runInAction} from 'mobx';
 
-import {Model, ModelOrigin} from '../../utils/types';
+import {Model, ModelOrigin, ModelType} from '../../utils/types';
 import {createModel} from '../../../jest/fixtures/models';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 
@@ -61,6 +61,79 @@ describe('ModelStore local model path handling (#684)', () => {
     jest.clearAllMocks();
     (RNFS as any).__resetMockState?.();
     modelStore.models = [];
+  });
+
+  describe('linkLocalProjectionModel', () => {
+    it('links a downloaded local projector to a downloaded local LLM', () => {
+      const model = createLocalModel(`${DOCS}/models/local/model.gguf`);
+      model.id = 'local-llm';
+      model.modelType = ModelType.LLM;
+      const projection = createLocalModel(
+        `${DOCS}/models/local/mmproj-model-f16.gguf`,
+      );
+      projection.id = 'local-projection';
+      projection.modelType = ModelType.PROJECTION;
+
+      runInAction(() => {
+        modelStore.models = [model, projection];
+      });
+
+      expect(
+        modelStore.linkLocalProjectionModel(model.id, projection.id),
+      ).toBe(true);
+      expect(model).toMatchObject({
+        modelType: ModelType.VISION,
+        supportsMultimodal: true,
+        visionEnabled: true,
+        defaultProjectionModel: projection.id,
+        compatibleProjectionModels: [projection.id],
+      });
+      expect(model.capabilities).toContain('vision');
+    });
+
+    it('rejects a non-local base model', () => {
+      const model = createModel({
+        id: 'remote-llm',
+        origin: ModelOrigin.HF,
+        isLocal: false,
+        isDownloaded: true,
+        modelType: ModelType.LLM,
+      }) as Model;
+      const projection = createLocalModel(
+        `${DOCS}/models/local/mmproj-model-f16.gguf`,
+      );
+      projection.id = 'local-projection';
+      projection.modelType = ModelType.PROJECTION;
+
+      runInAction(() => {
+        modelStore.models = [model, projection];
+      });
+
+      expect(
+        modelStore.linkLocalProjectionModel(model.id, projection.id),
+      ).toBe(false);
+      expect(model.supportsMultimodal).not.toBe(true);
+    });
+
+    it('rejects a draft model as the vision base', () => {
+      const model = createLocalModel(`${DOCS}/models/local/draft.gguf`);
+      model.id = 'local-draft';
+      model.modelType = ModelType.DRAFT;
+      const projection = createLocalModel(
+        `${DOCS}/models/local/mmproj-model-f16.gguf`,
+      );
+      projection.id = 'local-projection';
+      projection.modelType = ModelType.PROJECTION;
+
+      runInAction(() => {
+        modelStore.models = [model, projection];
+      });
+
+      expect(
+        modelStore.linkLocalProjectionModel(model.id, projection.id),
+      ).toBe(false);
+      expect(model.supportsMultimodal).not.toBe(true);
+    });
   });
 
   describe('resolveLocalModelPath', () => {

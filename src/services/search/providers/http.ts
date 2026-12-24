@@ -188,7 +188,7 @@ export const fetchJsonOrSse = async <T>(
     res = await withTimeout(input, init, timeoutMs);
   }
   if (!res.ok) {
-    throw new Error(\`request failed (\${res.status})\`);
+        throw new Error('request failed (' + res.status + ')');
   }
   assertWithinDeclaredSize(res);
   const body = await res.text();

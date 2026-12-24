@@ -79,9 +79,9 @@ const unwrapMcpSearch = (response: YouMcpResponse): YouResponse => {
   }
   const result = response.result;
   if (!result || result.isError) {
-    const message = result?.content
-      ?.find(item => item.type === 'text' && item.text)
-      ?.text;
+    const message = result?.content?.find(
+      item => item.type === 'text' && item.text,
+    )?.text;
     throw new Error(message || 'You.com MCP search failed');
   }
 

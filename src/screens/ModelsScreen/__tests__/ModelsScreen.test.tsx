@@ -53,29 +53,12 @@ describe('ModelsScreen', () => {
     expect(modelStore.refreshDownloadStatuses).toHaveBeenCalled();
   });
 
-  it('opens HF model search when the HF FAB is pressed', async () => {
-    const {getByTestId} = render(<ModelsScreen />);
-
-    // Open the FAB group
-    const fabGroup = getByTestId('fab-group');
-    fireEvent.press(fabGroup);
-
-    // Wait for the FAB group to open and its children to be accessible
-    await waitFor(() => {
-      const hfFab = getByTestId('hf-fab', {includeHiddenElements: true});
-      expect(hfFab).toBeTruthy();
-    });
-    const hfFab = getByTestId('hf-fab', {includeHiddenElements: true});
-
-    await act(async () => {
-      fireEvent.press(hfFab);
-    });
-
-    // Verify HFModelSearch is rendered
-    await waitFor(() => {
-      const hfModelSearch = getByTestId('hf-model-search-view');
-      expect(hfModelSearch).toBeTruthy();
-    });
+  it('does not expose catalogue or remote model import in Lite mode', async () => {
+    const {getByTestId, queryByTestId} = render(<ModelsScreen />);
+    fireEvent.press(getByTestId('fab-group'));
+    await waitFor(() => expect(getByTestId('local-fab', {includeHiddenElements: true})).toBeTruthy());
+    expect(queryByTestId('hf-fab', {includeHiddenElements: true})).toBeNull();
+    expect(queryByTestId('remote-fab', {includeHiddenElements: true})).toBeNull();
   });
 
   it('adds a local model when the plus FAB is pressed', async () => {

@@ -879,6 +879,18 @@ class PalStore {
         p => p.name === 'Pip' && p.source === 'local',
       );
       if (existing) {
+        // Lite defaults expose the built-in on-device tools on the general assistant.
+        if (!existing.pact?.talents?.length) {
+          await this.updatePal(existing.id, {
+            pact: {
+              talents: [
+                {name: 'web_search', necessity: 'optional'},
+                {name: 'read_url', necessity: 'optional'},
+                {name: 'document_generator', necessity: 'optional'},
+              ],
+            },
+          });
+        }
         await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');
         return;
       }
@@ -896,6 +908,13 @@ class PalStore {
         parameters: {},
         parameterSchema: [],
         capabilities: {},
+        pact: {
+          talents: [
+            {name: 'web_search', necessity: 'optional'},
+            {name: 'read_url', necessity: 'optional'},
+            {name: 'document_generator', necessity: 'optional'},
+          ],
+        },
         color: ['#0E0D0C', '#FAFAFA'],
         source: 'local',
       };

@@ -871,13 +871,15 @@ class PalStore {
    */
   private async initializePipPal(): Promise<void> {
     try {
-      if ((await AsyncStorage.getItem(PIP_SEEDED_KEY)) === 'true') {
-        return;
-      }
-
+      const alreadySeeded =
+        (await AsyncStorage.getItem(PIP_SEEDED_KEY)) === 'true';
       const existing = this.pals.find(
         p => p.name === 'Pip' && p.source === 'local',
       );
+
+      // Migrate an existing Pip even when an older app version already wrote
+      // the seed marker. The marker still prevents recreating a Pip that the
+      // user previously deleted or renamed.
       if (existing) {
         // Merge Lite tools into the existing assistant without removing any
         // talents the user already configured on Pip.
@@ -897,6 +899,10 @@ class PalStore {
           });
         }
         await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');
+        return;
+      }
+
+      if (alreadySeeded) {
         return;
       }
 

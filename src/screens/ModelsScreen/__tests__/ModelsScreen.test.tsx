@@ -56,7 +56,11 @@ describe('ModelsScreen', () => {
   it('does not expose catalogue or remote model import in Lite mode', async () => {
     const {getByTestId, queryByTestId} = render(<ModelsScreen />);
     fireEvent.press(getByTestId('fab-group'));
-    await waitFor(() => expect(getByTestId('local-fab', {includeHiddenElements: true})).toBeTruthy());
+    await waitFor(() =>
+      expect(
+        getByTestId('local-fab', {includeHiddenElements: true}),
+      ).toBeTruthy(),
+    );
     expect(queryByTestId('hf-fab', {includeHiddenElements: true})).toBeNull();
     expect(queryByTestId('remote-fab', {includeHiddenElements: true})).toBeNull();
   });

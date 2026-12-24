@@ -7,8 +7,9 @@ type InferenceBackgroundNativeModule = {
   removeListeners: (count: number) => void;
 };
 
-const nativeModule = NativeModules
-  .InferenceBackground as InferenceBackgroundNativeModule | undefined;
+const nativeModule = NativeModules.InferenceBackground as
+  | InferenceBackgroundNativeModule
+  | undefined;
 
 const emitter =
   Platform.OS === 'android' && nativeModule

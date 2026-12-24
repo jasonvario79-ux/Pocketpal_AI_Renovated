@@ -13,6 +13,7 @@ import {
 import {ModelsScreen} from '../ModelsScreen';
 
 import {modelStore, uiStore} from '../../../store';
+import {ModelOrigin} from '../../../utils/types';
 import {
   basicModel,
   downloadedModel,
@@ -549,7 +550,12 @@ describe('ModelsScreen', () => {
     beforeEach(() => {
       jest.clearAllMocks();
       // Set up mock models
-      modelStore.models = [downloadedModel, basicModel, hfModel1, hfModel2];
+      modelStore.models = [
+        {...downloadedModel, origin: ModelOrigin.LOCAL},
+        {...basicModel, origin: ModelOrigin.LOCAL},
+        hfModel1,
+        hfModel2,
+      ];
     });
 
     it('should filter downloaded models when downloaded filter is active', async () => {
@@ -563,21 +569,14 @@ describe('ModelsScreen', () => {
       });
     });
 
-    it('should filter HF models when HF filter is active', async () => {
+    it('does not expose remote Hugging Face models in Lite mode', async () => {
       uiStore.pageStates.modelsScreen.filters = ['hf'];
 
-      const {getByText, queryByText, getAllByText} = render(<ModelsScreen />);
+      const {getByTestId, queryByText} = render(<ModelsScreen />);
 
-      // Open the Available to Download group, since hf mocked models are not downloaded.
-      const button = getByText('Available to Download');
-      fireEvent.press(button);
-
-      await waitFor(() => {
-        // Use getAllByText to get all instances and check the first one exists
-        const modelNames = getAllByText('hf-model-name-1');
-        expect(modelNames.length).toBeGreaterThan(0);
-        expect(queryByText('basic model')).toBeNull();
-      });
+      expect(getByTestId('flat-list')).toBeTruthy();
+      expect(queryByText('hf-model-name-1')).toBeNull();
+      expect(queryByText('hf-model-name-2')).toBeNull();
     });
 
     it('should group models by type when grouped filter is active', async () => {
@@ -586,7 +585,7 @@ describe('ModelsScreen', () => {
       const {getByText} = render(<ModelsScreen />);
 
       await waitFor(() => {
-        expect(getByText('Test Model Type')).toBeTruthy();
+        expect(getByText('Local Model')).toBeTruthy();
       });
     });
 

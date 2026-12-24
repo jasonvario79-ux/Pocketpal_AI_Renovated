@@ -128,7 +128,6 @@ export const fetchJson = async <T>(
   {
     timeoutMs = DEFAULT_TIMEOUT_MS,
     retryOn429 = false,
-    expectedJsonRpcId,
   }: {timeoutMs?: number; retryOn429?: boolean} = {},
 ): Promise<T> => {
   let res = await withTimeout(input, init, timeoutMs);

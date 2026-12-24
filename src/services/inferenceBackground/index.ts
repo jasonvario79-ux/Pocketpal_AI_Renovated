@@ -1,4 +1,9 @@
-import {NativeEventEmitter, NativeModules, Platform} from 'react-native';
+import {
+  NativeEventEmitter,
+  NativeModules,
+  PermissionsAndroid,
+  Platform,
+} from 'react-native';
 
 type InferenceBackgroundNativeModule = {
   start: () => Promise<boolean>;
@@ -19,6 +24,18 @@ const emitter =
 export async function startBackgroundInference(): Promise<void> {
   if (Platform.OS !== 'android' || !nativeModule) {
     return;
+  }
+  if (Number(Platform.Version) >= 33) {
+    const permission = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
+    const alreadyGranted = await PermissionsAndroid.check(permission);
+    const result = alreadyGranted
+      ? PermissionsAndroid.RESULTS.GRANTED
+      : await PermissionsAndroid.request(permission);
+    if (result !== PermissionsAndroid.RESULTS.GRANTED) {
+      throw new Error(
+        'Allow notifications so the background generation Stop control stays available.',
+      );
+    }
   }
   await nativeModule.start();
 }

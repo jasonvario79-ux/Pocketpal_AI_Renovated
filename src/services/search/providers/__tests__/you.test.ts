@@ -63,7 +63,11 @@ describe('YouProvider', () => {
 
   it('appends the You.com attribution token to the app User-Agent', async () => {
     (global.fetch as jest.Mock).mockReturnValue(
-      okJson({jsonrpc: '2.0', id: 1, result: {structuredContent: {results: {web: []}}}}),
+      okJson({
+        jsonrpc: '2.0',
+        id: 1,
+        result: {structuredContent: {results: {web: []}}},
+      }),
     );
     const provider = new YouProvider(() => '');
     await provider.search('q', {maxResults: 3});
@@ -78,25 +82,27 @@ describe('YouProvider', () => {
       okJson({
         jsonrpc: '2.0',
         id: 1,
-        result: {structuredContent: {
-        results: {
-          web: [
-            {
-              title: 'A',
-              url: 'https://example.com/a',
-              description: 'Short description.',
-              snippets: ['Longer snippet.'],
-              page_age: '2026-08-26T00:00:00',
+        result: {
+          structuredContent: {
+            results: {
+              web: [
+                {
+                  title: 'A',
+                  url: 'https://example.com/a',
+                  description: 'Short description.',
+                  snippets: ['Longer snippet.'],
+                  page_age: '2026-08-26T00:00:00',
+                },
+                {
+                  title: 'B',
+                  url: 'https://example.com/b',
+                  description: '',
+                  snippets: ['Only a snippet.'],
+                },
+              ],
             },
-            {
-              title: 'B',
-              url: 'https://example.com/b',
-              description: '',
-              snippets: ['Only a snippet.'],
-            },
-          ],
+          },
         },
-        }},
       }),
     );
     const provider = new YouProvider(() => '');
@@ -156,7 +162,17 @@ describe('YouProvider', () => {
       (global.fetch as jest.Mock)
         .mockReturnValueOnce(status(429))
         .mockReturnValueOnce(
-          okJson({results: {web: [{title: 'T', url: 'https://example.com'}]}}),
+          okJson({
+            jsonrpc: '2.0',
+            id: 1,
+            result: {
+              structuredContent: {
+                results: {
+                  web: [{title: 'T', url: 'https://example.com'}],
+                },
+              },
+            },
+          }),
         );
       const search = new YouProvider(() => '').search('q', {maxResults: 3});
       await jest.advanceTimersByTimeAsync(999);

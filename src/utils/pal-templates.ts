@@ -28,6 +28,13 @@ export const createNewAssistantPal = (): Partial<Pal> => ({
   parameterSchema: ASSISTANT_SCHEMA,
   source: 'local',
   capabilities: {},
+  pact: {
+    talents: [
+      {name: 'web_search', necessity: 'optional'},
+      {name: 'read_url', necessity: 'optional'},
+      {name: 'document_generator', necessity: 'optional'},
+    ],
+  },
 });
 
 /**

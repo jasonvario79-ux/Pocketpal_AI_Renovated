@@ -114,6 +114,12 @@ describe('PalStore', () => {
     (palRepository.checkAndMigrateFromJSON as jest.Mock).mockResolvedValue(
       undefined,
     );
+    (palRepository.updatePal as jest.Mock).mockImplementation(
+      async (id: string, updates: any) => {
+        const existing = palStore.pals.find(pal => pal.id === id);
+        return existing ? {...existing, ...updates} : null;
+      },
+    );
   });
 
   describe('Initialization', () => {

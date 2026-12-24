@@ -31,6 +31,7 @@ interface YouResponse {
 }
 
 interface YouMcpResponse {
+  id?: string | number;
   error?: {message?: string};
   result?: {
     isError?: boolean;
@@ -74,6 +75,9 @@ const parseMcpText = (text: string): SearchHit[] => {
 };
 
 const unwrapMcpSearch = (response: YouMcpResponse): YouResponse => {
+  if (response.id !== 1) {
+    throw new Error('unexpected MCP response id');
+  }
   if (response.error) {
     throw new Error(response.error.message || 'You.com MCP search failed');
   }
@@ -137,6 +141,9 @@ export class YouProvider implements SearchProvider {
         );
       } else {
         headers['Content-Type'] = 'application/json';
+        headers['MCP-Protocol-Version'] = '2026-07-28';
+        headers['Mcp-Method'] = 'tools/call';
+        headers['Mcp-Name'] = 'you-search';
         const response = await fetchJsonOrSse<YouMcpResponse>(
           YOU_FREE_MCP_URL,
           {
@@ -149,11 +156,23 @@ export class YouProvider implements SearchProvider {
               params: {
                 name: 'you-search',
                 arguments: {query, count},
+                _meta: {
+                  'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+                  'io.modelcontextprotocol/clientInfo': {
+                    name: 'pocketpal-lite',
+                    version: '1.25.1',
+                  },
+                  'io.modelcontextprotocol/clientCapabilities': {},
+                },
               },
             }),
             signal,
           },
-          {retryOn429: true, timeoutMs: 20000},
+          {
+            retryOn429: true,
+            timeoutMs: 20000,
+            expectedJsonRpcId: 1,
+          },
         );
         data = unwrapMcpSearch(response);
       }

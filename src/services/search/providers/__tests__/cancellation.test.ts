@@ -57,7 +57,7 @@ describe('search network calls honour the caller signal', () => {
     },
   );
 
-  it.each(calls)('%s resolves as before without a signal', async (_l, run) => {
+  it.each(calls)('%s resolves as before without a signal', async (_label, run) => {
     const body =
       _label === 'You.com search'
         ? '{"results":{"web":[]}}'

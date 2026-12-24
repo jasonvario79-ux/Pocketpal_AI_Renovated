@@ -14,6 +14,7 @@ interface FABGroupProps {
   onAddRemoteModel: () => void;
   onManageServers?: () => void;
   hasServers?: boolean;
+  localOnly?: boolean;
 }
 
 const iconStyle = {width: 24, height: 24};
@@ -39,6 +40,7 @@ export const FABGroup: React.FC<FABGroupProps> = ({
   onAddRemoteModel,
   onManageServers,
   hasServers,
+  localOnly = false,
 }) => {
   const [open, setOpen] = useState(false);
   const l10n = useContext(L10nContext);
@@ -48,7 +50,7 @@ export const FABGroup: React.FC<FABGroupProps> = ({
   const onStateChange = ({open: isOpen}) => setOpen(isOpen);
 
   const actions = useMemo(() => {
-    const items = [
+    const items = localOnly ? [] : [
       {
         testID: 'hf-fab',
         icon: HFIcon,
@@ -80,7 +82,17 @@ export const FABGroup: React.FC<FABGroupProps> = ({
         },
       },
     ];
-    if (hasServers && onManageServers) {
+    if (localOnly) {
+      items.push({
+        testID: 'local-fab',
+        icon: 'folder-plus',
+        label: l10n.models.buttons.addLocalModel,
+        accessibilityLabel: l10n.models.buttons.addLocalModel,
+        style: styles.actionButton,
+        onPress: onAddLocalModel,
+      });
+    }
+    if (!localOnly && hasServers && onManageServers) {
       items.push({
         testID: 'manage-servers-fab',
         icon: 'server-network',
@@ -100,6 +112,7 @@ export const FABGroup: React.FC<FABGroupProps> = ({
     onAddRemoteModel,
     onManageServers,
     hasServers,
+    localOnly,
     styles.actionButton,
   ]);
 

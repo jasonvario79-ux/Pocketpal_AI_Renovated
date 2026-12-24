@@ -585,7 +585,7 @@ describe('ModelsScreen', () => {
       const {getByText} = render(<ModelsScreen />);
 
       await waitFor(() => {
-        expect(getByText('Local Model')).toBeTruthy();
+        expect(getByText('Local')).toBeTruthy();
       });
     });
 

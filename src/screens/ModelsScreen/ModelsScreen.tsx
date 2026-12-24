@@ -398,7 +398,9 @@ export const ModelsScreen: React.FC = observer(() => {
   };
 
   const activeModelId = modelStore.activeModel?.id;
-  const models = modelStore.displayModels;
+  const models = modelStore.displayModels.filter(model =>
+    model.origin === ModelOrigin.LOCAL || model.isLocal,
+  );
 
   // useMemo uses shallow comaprison for dependencies,
   // so we use computed instead for deep comparison
@@ -562,10 +564,10 @@ export const ModelsScreen: React.FC = observer(() => {
         />
       </Portal>
 
-      <HFModelSearch
+      {!true && <HFModelSearch
         visible={hfSearchVisible}
         onDismiss={() => setHFSearchVisible(false)}
-      />
+      />}
       <Snackbar
         testID="copy-model-snackbar"
         visible={isCopyingModel}
@@ -574,6 +576,7 @@ export const ModelsScreen: React.FC = observer(() => {
         {l10n.models.fileManagement.copyingModel}
       </Snackbar>
       <FABGroup
+        localOnly
         onAddHFModel={() => setHFSearchVisible(true)}
         onAddLocalModel={handleAddLocalModel}
         onAddRemoteModel={handleAddRemoteModel}

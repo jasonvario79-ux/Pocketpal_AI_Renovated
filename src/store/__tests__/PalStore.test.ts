@@ -227,6 +227,13 @@ describe('PalStore', () => {
       expect(pip).toBeDefined();
       expect(pip?.type).toBe('local');
       expect(pip?.defaultModel).toBeUndefined();
+      expect(pip?.pact?.talents).toEqual(
+        expect.arrayContaining([
+          {name: 'web_search', necessity: 'optional'},
+          {name: 'read_url', necessity: 'optional'},
+          {name: 'document_generator', necessity: 'optional'},
+        ]),
+      );
       expect(palRepository.createPal).toHaveBeenCalledTimes(1);
     });
 
@@ -253,7 +260,11 @@ describe('PalStore', () => {
         source: 'local',
         type: 'local',
         defaultModel: boundModel,
+        pact: {talents: [{name: 'calculate', necessity: 'optional'}]},
       } as any;
+      (palRepository.updatePal as jest.Mock).mockImplementation(
+        async (_id: string, updates: any) => ({...existingPip, ...updates}),
+      );
       runInAction(() => {
         palStore.pals = [existingPip];
       });
@@ -269,6 +280,14 @@ describe('PalStore', () => {
       // observed objects in Proxies, so Object.is equality is brittle;
       // value equality verifies the field wasn't cleared or rewritten).
       expect(pip?.defaultModel).toEqual(boundModel);
+      expect(pip?.pact?.talents).toEqual(
+        expect.arrayContaining([
+          {name: 'calculate', necessity: 'optional'},
+          {name: 'web_search', necessity: 'optional'},
+          {name: 'read_url', necessity: 'optional'},
+          {name: 'document_generator', necessity: 'optional'},
+        ]),
+      );
       expect(palRepository.createPal).not.toHaveBeenCalled();
     });
 

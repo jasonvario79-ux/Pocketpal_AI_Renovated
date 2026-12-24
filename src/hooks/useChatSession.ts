@@ -745,6 +745,7 @@ export const useChatSession = (
 
     // Run UI clears on abort, not on drain.
     let uiStopped = false;
+    let autoReleaseDisabled = false;
     let releaseAwake: (() => void) | undefined;
     const uiStop = () => {
       if (uiStopped) {
@@ -761,6 +762,11 @@ export const useChatSession = (
     if (lease.signal.aborted) {
       uiStop();
     } else {
+      // The existing background auto-release setting must not unload the
+      // native context while this generation lease is active. This reason is
+      // runtime-only and is removed after the lease fully drains.
+      modelStore.disableAutoRelease('active-inference');
+      autoReleaseDisabled = true;
       lease.signal.addEventListener('abort', uiStop);
     }
 
@@ -782,6 +788,10 @@ export const useChatSession = (
         leaseRef.current = null;
       }
       lease.end();
+      if (autoReleaseDisabled) {
+        modelStore.enableAutoRelease('active-inference');
+        autoReleaseDisabled = false;
+      }
     }
   };
 

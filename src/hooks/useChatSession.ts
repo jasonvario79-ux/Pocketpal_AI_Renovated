@@ -837,7 +837,10 @@ export const useChatSession = (
       try {
         await startBackgroundInference();
       } catch (error) {
-        console.warn('[useChatSession] Background inference service unavailable:', error);
+        console.warn(
+          '[useChatSession] Background inference service unavailable:',
+          error,
+        );
       }
     }
 

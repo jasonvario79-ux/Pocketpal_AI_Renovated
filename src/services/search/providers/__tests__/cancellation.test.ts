@@ -57,16 +57,19 @@ describe('search network calls honour the caller signal', () => {
     },
   );
 
-  it.each(calls)('%s resolves as before without a signal', async (_label, run) => {
-    const body =
-      _label === 'You.com search'
-        ? '{"results":{"web":[]}}'
-        : '{"type":"search","results":[],"success":true,"data":{}}';
-    global.fetch = abortableFetch({body});
+  it.each(calls)(
+    '%s resolves as before without a signal',
+    async (_label, run) => {
+      const body =
+        _label === 'You.com search'
+          ? '{"results":{"web":[]}}'
+          : '{"type":"search","results":[],"success":true,"data":{}}';
+      global.fetch = abortableFetch({body});
 
-    await expect(run()).resolves.toBeDefined();
-    expect(global.fetch).toHaveBeenCalledTimes(1);
-  });
+      await expect(run()).resolves.toBeDefined();
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    },
+  );
 });
 
 describe('search network calls on a 429', () => {

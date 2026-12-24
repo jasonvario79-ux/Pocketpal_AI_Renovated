@@ -116,6 +116,10 @@ class ChatSessionStore {
   // reads it.
   toolCallTokenCount: number = 0;
 
+  // Best-effort live count of streamed output chunks for the compact usage UI.
+  // The engine's final tokens_predicted value replaces this estimate per turn.
+  liveOutputTokenCount: number = 0;
+
   // Banner state for the context-limit warning. All ephemeral (MobX-only,
   // no DB column). The snapshot is mirrored from the newest finished turn's
   // metadata.completionResult; the rest track per-draft dismissals, the run
@@ -221,11 +225,19 @@ class ChatSessionStore {
     this.toolCallTokenCount = value;
   }
 
+  setLiveOutputTokenCount(value: number) {
+    if (this.liveOutputTokenCount === value) {
+      return;
+    }
+    this.liveOutputTokenCount = Math.max(0, Math.floor(value));
+  }
+
   // Mirror a finished turn's snapshot into the store and advance banner
   // bookkeeping: a fresh finished turn clears per-draft dismissals, and the
   // full-turn run either increments or resets.
   recordCompletionSnapshot(snapshot: CompletionResultSnapshot) {
     this.lastCompletionResult = snapshot;
+    this.liveOutputTokenCount = 0;
     this.dismissedBannerVariants = new Set();
     this.consecutiveFullFailures = snapshot.contextFull
       ? this.consecutiveFullFailures + 1

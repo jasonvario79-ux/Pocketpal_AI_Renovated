@@ -142,6 +142,20 @@ describe('TalentSection', () => {
 
       expect(getByTestId('talent-switch-document_generator')).toBeTruthy();
     });
+    it('shows the Document Generator label and supported formats', () => {
+      const {getByText} = render(
+        <FormWrapper>
+          <TalentSection />
+        </FormWrapper>,
+      );
+
+      expect(getByText('Document Generator')).toBeTruthy();
+      expect(
+        getByText(
+          'Create a PDF, Word, Markdown, or text document on this device',
+        ),
+      ).toBeTruthy();
+    });
     it('renders the section divider with "Talents" label', () => {
       const {getByText} = render(
         <FormWrapper>

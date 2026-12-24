@@ -128,7 +128,7 @@ export const fetchJson = async <T>(
   {
     timeoutMs = DEFAULT_TIMEOUT_MS,
     retryOn429 = false,
-  }: {timeoutMs?: number; retryOn429?: boolean} = {},
+  }: {timeoutMs?: number; retryOn429?: boolean; expectedJsonRpcId?: string | number} = {},
 ): Promise<T> => {
   let res = await withTimeout(input, init, timeoutMs);
   const retryWaitMs =
@@ -177,7 +177,11 @@ export const fetchJsonOrSse = async <T>(
   {
     timeoutMs = DEFAULT_TIMEOUT_MS,
     retryOn429 = false,
-  }: {timeoutMs?: number; retryOn429?: boolean} = {},
+  }: {
+    timeoutMs?: number;
+    retryOn429?: boolean;
+    expectedJsonRpcId?: string | number;
+  } = {},
 ): Promise<T> => {
   let res = await withTimeout(input, init, timeoutMs);
   const retryWaitMs =
@@ -217,8 +221,19 @@ export const fetchJsonOrSse = async <T>(
       }
     }
     for (let index = messages.length - 1; index >= 0; index -= 1) {
-      const message = messages[index] as {id?: unknown; result?: unknown};
-      if (message && typeof message === 'object' && 'result' in message) {
+      const message = messages[index] as {
+        id?: unknown;
+        result?: unknown;
+        error?: unknown;
+      };
+      const idMatches =
+        expectedJsonRpcId === undefined || message.id === expectedJsonRpcId;
+      if (
+        message &&
+        typeof message === 'object' &&
+        idMatches &&
+        ('result' in message || 'error' in message)
+      ) {
         return message as T;
       }
     }

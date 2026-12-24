@@ -232,7 +232,7 @@ describe('the variant allowlist', () => {
     const {status, output} = runGate(['--print-variants']);
     expect(status).toBe(0);
     expect(output.trim()).toBe(
-      'rnllama,rnllama_v8,rnllama_v8_2,rnllama_v8_2_dotprod,rnllama_v8_2_dotprod_i8mm,rnllama_v8_2_dotprod_i8mm_hexagon_opencl',
+      'rnllama,rnllama_v8_2_dotprod,rnllama_v8_2_dotprod_i8mm_hexagon_opencl',
     );
   });
 
@@ -428,11 +428,11 @@ describe('the llama.rn patch markers', () => {
 
   it('fails when a JNI wrapper lacks the JSI marker', () => {
     const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_jni_v8.so'] = PLAIN_ELF;
+    entries['lib/arm64-v8a/librnllama_jni_v8_2_dotprod.so'] = PLAIN_ELF;
     const {status, output} = gateApk(entries);
     expect(status).toBe(1);
     expect(output).toContain(
-      `lib/arm64-v8a/librnllama_jni_v8.so in app-prod-release.apk does not export ${JSI_PATCH_MARKER}`,
+      `lib/arm64-v8a/librnllama_jni_v8_2_dotprod.so in app-prod-release.apk does not export ${JSI_PATCH_MARKER}`,
     );
   });
 

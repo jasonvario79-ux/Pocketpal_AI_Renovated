@@ -56,7 +56,11 @@ export const ModelsScreen: React.FC = observer(() => {
   const theme = useTheme();
   const styles = createStyles(theme);
 
-  const filters = uiStore.pageStates.modelsScreen.filters;
+  // Drop a persisted Hugging Face filter from earlier PocketPal installs:
+  // Lite only shows models explicitly imported into local storage.
+  const filters = uiStore.pageStates.modelsScreen.filters.filter(
+    filter => filter !== 'hf',
+  );
   const expandedGroups = uiStore.pageStates.modelsScreen.expandedGroups;
 
   // Set up MobX reactions to track store changes

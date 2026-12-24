@@ -39,6 +39,7 @@ import {
 
 import ImageView from './ImageView';
 import {BannerRow} from './BannerRow';
+import {InferenceUsageIndicator} from '../InferenceUsageIndicator';
 import {RouterLoadStatus, boundRouterLoad} from '../RouterLoadStatus';
 import {createStyles} from './styles';
 
@@ -1201,6 +1202,7 @@ export const ChatView = observer(
           {/* Header */}
           <View style={styles.headerWrapper}>
             <ChatHeader />
+            <InferenceUsageIndicator />
           </View>
 
           {/* Main chat container */}

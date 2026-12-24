@@ -80,6 +80,7 @@ describe('TalentSection', () => {
       expect(getByTestId('talent-switch-datetime')).toBeTruthy();
       expect(getByTestId('talent-switch-web_search')).toBeTruthy();
       expect(getByTestId('talent-switch-read_url')).toBeTruthy();
+      expect(getByTestId('talent-switch-document_generator')).toBeTruthy();
     });
 
     it('renders talent item containers for each talent', () => {
@@ -94,6 +95,7 @@ describe('TalentSection', () => {
       expect(getByTestId('talent-item-datetime')).toBeTruthy();
       expect(getByTestId('talent-item-web_search')).toBeTruthy();
       expect(getByTestId('talent-item-read_url')).toBeTruthy();
+      expect(getByTestId('talent-item-document_generator')).toBeTruthy();
     });
 
     it('renders talent natural names from l10n', () => {
@@ -109,6 +111,7 @@ describe('TalentSection', () => {
       expect(getByText(names.datetime)).toBeTruthy();
       expect(getByText(names.web_search)).toBeTruthy();
       expect(getByText(names.read_url)).toBeTruthy();
+      expect(getByText(names.document_generator)).toBeTruthy();
     });
 
     it('renders talent descriptions from l10n', () => {
@@ -124,8 +127,21 @@ describe('TalentSection', () => {
       expect(getByText(descriptions.datetime)).toBeTruthy();
       expect(getByText(descriptions.web_search)).toBeTruthy();
       expect(getByText(descriptions.read_url)).toBeTruthy();
+      expect(getByText(descriptions.document_generator)).toBeTruthy();
     });
 
+    it('registers built-in talents when the editor opens before any chat has run', () => {
+      talentRegistry.reset();
+      resetRegisteredFlag();
+
+      const {getByTestId} = render(
+        <FormWrapper>
+          <TalentSection />
+        </FormWrapper>,
+      );
+
+      expect(getByTestId('talent-switch-document_generator')).toBeTruthy();
+    });
     it('renders the section divider with "Talents" label', () => {
       const {getByText} = render(
         <FormWrapper>

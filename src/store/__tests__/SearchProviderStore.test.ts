@@ -218,6 +218,7 @@ describe('SearchProviderStore', () => {
   describe('canSearch (consent + configured provider, load-bearing at execution)', () => {
     it('requires both consent and a key', async () => {
       const store = await newStore();
+      store.setActiveProvider('brave');
       expect(store.canSearch).toBe(false);
 
       await store.setKey('brave', 'k'); // the active provider

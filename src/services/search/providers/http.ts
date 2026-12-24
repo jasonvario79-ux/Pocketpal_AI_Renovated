@@ -178,6 +178,7 @@ export const fetchJsonOrSse = async <T>(
   {
     timeoutMs = DEFAULT_TIMEOUT_MS,
     retryOn429 = false,
+    expectedJsonRpcId,
   }: {
     timeoutMs?: number;
     retryOn429?: boolean;

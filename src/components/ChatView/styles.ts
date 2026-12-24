@@ -12,6 +12,9 @@ export const createStyles = ({theme}: {theme: Theme}) =>
     },
     flatListContentContainer: {
       flexGrow: 1,
+      width: '100%',
+      maxWidth: 1120,
+      alignSelf: 'center',
     },
     footer: {
       height: 16,
@@ -61,6 +64,9 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       left: 0,
       right: 0,
       bottom: 0,
+      width: '100%',
+      maxWidth: 1120,
+      alignSelf: 'center',
       ...(!theme.dark
         ? {
             boxShadow: `0px -2px 8px ${theme.colors.shadow}1A`,

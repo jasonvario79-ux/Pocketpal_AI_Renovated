@@ -62,7 +62,9 @@ describe('ModelsScreen', () => {
       ).toBeTruthy(),
     );
     expect(queryByTestId('hf-fab', {includeHiddenElements: true})).toBeNull();
-    expect(queryByTestId('remote-fab', {includeHiddenElements: true})).toBeNull();
+    expect(
+      queryByTestId('remote-fab', {includeHiddenElements: true}),
+    ).toBeNull();
   });
 
   it('adds a local model when the plus FAB is pressed', async () => {

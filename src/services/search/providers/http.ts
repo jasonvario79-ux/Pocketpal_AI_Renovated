@@ -165,3 +165,66 @@ export const fetchText = async (
   const text = await res.text();
   return text.length > MAX_BODY_BYTES ? text.slice(0, MAX_BODY_BYTES) : text;
 };
+
+
+/**
+ * Streamable HTTP JSON-RPC endpoints may return either a JSON response or an
+ * SSE message envelope. RN fetch buffers the body, so parse both forms while
+ * retaining the same timeout, cancellation, and response-size protections.
+ */
+export const fetchJsonOrSse = async <T>(
+  input: string,
+  init: RequestInit,
+  {
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    retryOn429 = false,
+  }: {timeoutMs?: number; retryOn429?: boolean} = {},
+): Promise<T> => {
+  let res = await withTimeout(input, init, timeoutMs);
+  const retryWaitMs =
+    retryOn429 && res.status === 429 ? rateLimitRetryWaitMs(res) : null;
+  if (retryWaitMs !== null) {
+    await waitOrCancel(retryWaitMs, init.signal);
+    res = await withTimeout(input, init, timeoutMs);
+  }
+  if (!res.ok) {
+    throw new Error(\`request failed (\${res.status})\`);
+  }
+  assertWithinDeclaredSize(res);
+  const body = await res.text();
+  if (body.length > MAX_BODY_BYTES) {
+    throw new Error('response too large');
+  }
+
+  const contentType = res.headers?.get?.('content-type') ?? '';
+  if (
+    contentType.toLowerCase().includes('text/event-stream') ||
+    /^event:|^data:/m.test(body)
+  ) {
+    const messages: unknown[] = [];
+    for (const block of body.split(/\r?\n\r?\n/)) {
+      const data = block
+        .split(/\r?\n/)
+        .filter(line => line.startsWith('data:'))
+        .map(line => line.slice(5).trimStart())
+        .join('\n');
+      if (!data || data === '[DONE]') {
+        continue;
+      }
+      try {
+        messages.push(JSON.parse(data));
+      } catch {
+        // Ignore SSE comments, keepalives, and non-JSON events.
+      }
+    }
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index] as {id?: unknown; result?: unknown};
+      if (message && typeof message === 'object' && 'result' in message) {
+        return message as T;
+      }
+    }
+    throw new Error('unexpected event-stream response');
+  }
+
+  return JSON.parse(body) as T;
+};

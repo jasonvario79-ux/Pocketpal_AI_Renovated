@@ -10,12 +10,13 @@ const activity = fs.readFileSync(
   'utf8',
 );
 const nativeName = activity.match(
-  /override\\s+fun\\s+getMainComponentName\\(\\):\\s*String\\s*=\\s*"([^"]+)"/,
+  /override\s+fun\s+getMainComponentName\(\):\s*String\s*=\s*"([^"]+)"/,
 )?.[1];
 
 if (!app.name || !nativeName || app.name !== nativeName) {
   console.error(
-    `Android launch mismatch: app.json registers "${app.name}", MainActivity requests "${nativeName}".`,
+    'Android launch mismatch: app.json registers "' + app.name +
+      '", MainActivity requests "' + nativeName + '".',
   );
   process.exit(1);
 }
@@ -23,4 +24,4 @@ if (!index.includes('AppRegistry.registerComponent(appName, () => App)')) {
   console.error('index.js no longer registers the app.json component name.');
   process.exit(1);
 }
-console.log(`Android launch component verified: ${app.name}`);
+console.log('Android launch component verified: ' + app.name);

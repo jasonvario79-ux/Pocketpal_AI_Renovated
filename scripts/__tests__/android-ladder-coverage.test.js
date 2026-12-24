@@ -34,8 +34,14 @@ const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'));
  * empirical claim about shipping silicon, not an architectural one.
  */
 const NAMED_BETS = {
-  rnllama_v8_2_i8mm:
-    'rnllama_v8_2, or rnllama_v8 on a device that also lacks fp16',
+  // The slim ARM64 package intentionally keeps three execution paths:
+  // generic fallback, dotprod, and the combined high-end Hexagon/OpenCL rung.
+  // RNLlama.java tries each missing rung and continues down this ladder when
+  // its JNI wrapper is absent. These are the exact fall-through destinations.
+  rnllama_v8: 'rnllama (generic ARM64 fallback)',
+  rnllama_v8_2: 'rnllama (generic ARM64 fallback)',
+  rnllama_v8_2_i8mm: 'rnllama (generic ARM64 fallback)',
+  rnllama_v8_2_dotprod_i8mm: 'rnllama_v8_2_dotprod (dotprod rung)',
 };
 
 /**

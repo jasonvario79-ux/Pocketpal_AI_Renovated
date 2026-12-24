@@ -48,7 +48,7 @@ export const InferenceUsageIndicator: React.FC<{
   }
 
   const summary = isGenerating
-    ? 'Live · ~' + formatCount(liveOutput) + ' output chunks'
+    ? 'Live · ~' + formatCount(liveOutput) + ' stream chunks'
     : lastTurnContext !== undefined &&
         contextLimit !== undefined &&
         contextLimit > 0
@@ -95,7 +95,7 @@ export const InferenceUsageIndicator: React.FC<{
           <View style={styles.row}>
             <Text style={styles.label}>
               {isGenerating
-                ? 'Output chunks this run (live)'
+                ? 'Stream chunks this run (live)'
                 : 'Last output tokens'}
             </Text>
             <Text style={styles.value}>{formatCount(outputTokens)}</Text>
@@ -138,7 +138,7 @@ export const InferenceUsageIndicator: React.FC<{
             </Pressable>
           )}
           <Text style={styles.footnote}>
-            Live count is streamed output chunks, not an exact tokenizer count.
+            Live count is streamed event chunks, not an exact tokenizer count.
             Completed counts come from the model runtime.
           </Text>
         </View>

@@ -50,50 +50,37 @@ export const FABGroup: React.FC<FABGroupProps> = ({
   const onStateChange = ({open: isOpen}) => setOpen(isOpen);
 
   const actions = useMemo(() => {
+    const localAction = {
+      testID: 'local-fab',
+      icon: 'folder-plus',
+      label: l10n.models.buttons.addLocalModel,
+      accessibilityLabel: l10n.models.buttons.addLocalModel,
+      style: styles.actionButton,
+      onPress: onAddLocalModel,
+    };
+
     const items = localOnly
-      ? []
+      ? [localAction]
       : [
-      {
-        testID: 'hf-fab',
-        icon: HFIcon,
-        label: l10n.models.buttons.addFromHuggingFace,
-        accessibilityLabel: l10n.models.buttons.addFromHuggingFace,
-        style: styles.actionButton,
-        onPress: () => {
-          onAddHFModel();
-        },
-      },
-      {
-        testID: 'local-fab',
-        icon: 'folder-plus',
-        label: l10n.models.buttons.addLocalModel,
-        accessibilityLabel: l10n.models.buttons.addLocalModel,
-        style: styles.actionButton,
-        onPress: () => {
-          onAddLocalModel();
-        },
-      },
-      {
-        testID: 'remote-fab',
-        icon: RemoteIcon,
-        label: l10n.settings.addRemoteModel,
-        accessibilityLabel: l10n.settings.addRemoteModel,
-        style: styles.actionButton,
-        onPress: () => {
-          onAddRemoteModel();
-        },
-      },
+          {
+            testID: 'hf-fab',
+            icon: HFIcon,
+            label: l10n.models.buttons.addFromHuggingFace,
+            accessibilityLabel: l10n.models.buttons.addFromHuggingFace,
+            style: styles.actionButton,
+            onPress: onAddHFModel,
+          },
+          localAction,
+          {
+            testID: 'remote-fab',
+            icon: RemoteIcon,
+            label: l10n.settings.addRemoteModel,
+            accessibilityLabel: l10n.settings.addRemoteModel,
+            style: styles.actionButton,
+            onPress: onAddRemoteModel,
+          },
         ];
-    if (localOnly) {
-      items.push({
-        testID: 'local-fab',
-        icon: 'folder-plus',
-        label: l10n.models.buttons.addLocalModel,
-        accessibilityLabel: l10n.models.buttons.addLocalModel,
-        style: styles.actionButton,
-        onPress: onAddLocalModel,
-      });
-    }
+
     if (!localOnly && hasServers && onManageServers) {
       items.push({
         testID: 'manage-servers-fab',
@@ -101,11 +88,10 @@ export const FABGroup: React.FC<FABGroupProps> = ({
         label: l10n.settings.manageServers,
         accessibilityLabel: l10n.settings.manageServers,
         style: styles.actionButton,
-        onPress: () => {
-          onManageServers();
-        },
+        onPress: onManageServers,
       });
     }
+
     return items;
   }, [
     l10n,

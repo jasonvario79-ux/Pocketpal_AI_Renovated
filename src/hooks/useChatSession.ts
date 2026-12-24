@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {AccessibilityInfo} from 'react-native';
+import {AccessibilityInfo, AppState} from 'react-native';
 
 import {toJS} from 'mobx';
 import type {JinjaFormattedChatResult} from 'llama.rn';
@@ -48,6 +48,10 @@ import {
   visibleStepContent,
 } from '../utils/chat';
 import {acquireKeepAwake} from '../utils/keepAwake';
+import {
+  startBackgroundInference,
+  stopBackgroundInference,
+} from '../services/inferenceBackground';
 import {vtrace} from '../utils/voiceTrace';
 import {LLAMARN_ERROR_PATTERNS} from '../utils/llamaRnErrors';
 import {
@@ -634,22 +638,30 @@ async function applyEventToStore(
 }
 
 /**
- * Lets queued touches dispatch. Ends at once when `signal` aborts: JS timers
- * do not fire while the app is backgrounded, and a release there waits for
- * this run to drain.
+ * Lets queued touches dispatch while the app is visible. When the user presses
+ * Home, resolve immediately instead of waiting for a JS timer that Android may
+ * pause in the background; the native inference stream can then keep draining
+ * under the foreground service.
  */
 function yieldToTouches(signal: AbortSignal): Promise<void> {
   return new Promise(resolve => {
-    if (signal.aborted) {
+    if (signal.aborted || AppState.currentState !== 'active') {
       resolve();
       return;
     }
+    let subscription: ReturnType<typeof AppState.addEventListener> | undefined;
     const done = () => {
       clearTimeout(timer);
+      subscription?.remove();
       signal.removeEventListener('abort', done);
       resolve();
     };
     const timer = setTimeout(done, 0);
+    subscription = AppState.addEventListener('change', nextState => {
+      if (nextState !== 'active') {
+        done();
+      }
+    });
     signal.addEventListener('abort', done);
   });
 }
@@ -765,6 +777,7 @@ export const useChatSession = (
     } finally {
       lease.signal.removeEventListener('abort', uiStop);
       uiStop();
+      stopBackgroundInference();
       if (leaseRef.current === lease) {
         leaseRef.current = null;
       }
@@ -821,6 +834,11 @@ export const useChatSession = (
       modelStore.setIsStreaming(false);
       chatSessionStore.setIsGenerating(true);
       runUi.holdAwake();
+      try {
+        await startBackgroundInference();
+      } catch (error) {
+        console.warn('[useChatSession] Background inference service unavailable:', error);
+      }
     }
 
     const activeSession = chatSessionStore.sessions.find(
@@ -1171,6 +1189,7 @@ export const useChatSession = (
       lease: !!leaseRef.current,
       stopsBeforeLease: stopsBeforeLease.current,
     });
+    stopBackgroundInference();
     if (leaseRef.current) {
       leaseRef.current.abort();
     } else {

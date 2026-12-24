@@ -92,6 +92,9 @@ jobs:
       - name: Verify font registration
         run: node scripts/verify-fonts.js
 
+      - name: Verify Android launch component registration
+        run: node scripts/verify-android-entrypoint.js
+
       # Step 5: Run linters (ESLint)
       - name: Run ESLint
         run: yarn lint

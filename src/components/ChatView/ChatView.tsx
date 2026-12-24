@@ -1202,7 +1202,13 @@ export const ChatView = observer(
           {/* Header */}
           <View style={styles.headerWrapper}>
             <ChatHeader />
-            <InferenceUsageIndicator />
+            <InferenceUsageIndicator
+              onIncreaseContext={
+                canIncreaseContext
+                  ? () => setIncreaseSheetOpen(true)
+                  : undefined
+              }
+            />
           </View>
 
           {/* Main chat container */}

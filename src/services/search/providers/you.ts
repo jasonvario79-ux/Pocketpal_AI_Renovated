@@ -117,7 +117,7 @@ export class YouProvider implements SearchProvider {
     const count = Math.max(1, Math.min(50, Math.round(opts.maxResults)));
     const headers: Record<string, string> = {
       Accept: key ? 'application/json' : 'application/json, text/event-stream',
-      'User-Agent': \`\${hfUserAgent()} \${YOU_UA_TOKEN}\`,
+      'User-Agent': hfUserAgent() + ' ' + YOU_UA_TOKEN,
     };
 
     let data: YouResponse;

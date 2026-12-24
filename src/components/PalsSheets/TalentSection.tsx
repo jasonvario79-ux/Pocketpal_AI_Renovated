@@ -9,7 +9,10 @@ import {L10nContext} from '../../utils';
 import {createStyles} from './styles';
 import {SectionDivider} from './SectionDivider';
 import type {PalFormData} from './types';
-import {talentRegistry} from '../../services/talents';
+import {
+  registerDefaultTalents,
+  talentRegistry,
+} from '../../services/talents';
 
 export const TalentSection = observer(() => {
   const {control} = useFormContext<PalFormData>();
@@ -18,6 +21,9 @@ export const TalentSection = observer(() => {
   const l10n = useContext(L10nContext);
 
   const availableTalents = useMemo(() => {
+    // The Pal editor may open before the user has started any chat. Register
+    // built-in engines here so the talent list is never empty on first use.
+    registerDefaultTalents();
     return talentRegistry.getAll();
   }, []);
 

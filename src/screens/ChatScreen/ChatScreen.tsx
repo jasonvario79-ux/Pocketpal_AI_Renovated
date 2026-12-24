@@ -18,6 +18,7 @@ import {
 import {PalSheet} from '../../components/PalsSheets';
 
 import {useChatSession, useVoiceMode} from '../../hooks';
+import {addInferenceStopListener} from '../../services/inferenceBackground';
 import {usePendingMessage} from '../../hooks/useDeepLinking';
 import {Pal} from '../../types/pal';
 
@@ -85,6 +86,17 @@ export const ChatScreen: React.FC = observer(() => {
     user,
     assistant,
   );
+  const handleStopPressRef = useRef(handleStopPress);
+  handleStopPressRef.current = handleStopPress;
+
+  // A Stop action in the persistent inference notification routes back to the
+  // same generation lease used by the in-chat Stop button.
+  React.useEffect(() => {
+    const subscription = addInferenceStopListener(() => {
+      void handleStopPressRef.current();
+    });
+    return () => subscription?.remove();
+  }, []);
 
   const voiceMode = useVoiceMode({
     port: {

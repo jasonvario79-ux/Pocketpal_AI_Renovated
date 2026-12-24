@@ -9,10 +9,7 @@ import {L10nContext} from '../../utils';
 import {createStyles} from './styles';
 import {SectionDivider} from './SectionDivider';
 import type {PalFormData} from './types';
-import {
-  registerDefaultTalents,
-  talentRegistry,
-} from '../../services/talents';
+import {registerDefaultTalents, talentRegistry} from '../../services/talents';
 
 export const TalentSection = observer(() => {
   const {control} = useFormContext<PalFormData>();

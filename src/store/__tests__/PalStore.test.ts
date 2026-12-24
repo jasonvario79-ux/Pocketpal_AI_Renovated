@@ -330,6 +330,9 @@ describe('PalStore', () => {
       (palRepository.createPal as jest.Mock).mockImplementation(
         async (data: Partial<Pal>) => ({...mockPal, ...data}),
       );
+      (palRepository.updatePal as jest.Mock).mockImplementation(
+        async (id: string, updates: any) => ({...mockPal, id, ...updates}),
+      );
       (palRepository.deletePal as jest.Mock).mockResolvedValue(true);
     });
 

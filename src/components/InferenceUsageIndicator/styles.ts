@@ -65,6 +65,15 @@ export const createStyles = (theme: Theme) =>
       borderRadius: 3,
       backgroundColor: theme.colors.primary,
     },
+    contextAction: {
+      alignSelf: 'flex-start',
+      paddingVertical: 3,
+    },
+    contextActionText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: theme.colors.primary,
+    },
     footnote: {
       fontSize: 10,
       color: theme.colors.onSurfaceVariant,

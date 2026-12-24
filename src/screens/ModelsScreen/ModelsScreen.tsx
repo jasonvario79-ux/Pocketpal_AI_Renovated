@@ -397,7 +397,7 @@ export const ModelsScreen: React.FC = observer(() => {
 
   const activeModelId = modelStore.activeModel?.id;
   const models = modelStore.displayModels.filter(model =>
-    model.origin === ModelOrigin.LOCAL || model.isLocal,
+    model.origin === ModelOrigin.LOCAL,
   );
 
   // useMemo uses shallow comaprison for dependencies,

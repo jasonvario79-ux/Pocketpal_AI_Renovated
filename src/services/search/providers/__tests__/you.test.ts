@@ -24,29 +24,47 @@ describe('YouProvider', () => {
     global.fetch = jest.fn();
   });
 
-  it('uses the free endpoint with no key and sends no X-API-Key', async () => {
-    (global.fetch as jest.Mock).mockReturnValue(okJson({results: {web: []}}));
+  it('uses the keyless You.com MCP endpoint with tools/call', async () => {
+    (global.fetch as jest.Mock).mockReturnValue(
+      okJson({
+        jsonrpc: '2.0',
+        id: 1,
+        result: {structuredContent: {results: {web: []}}},
+      }),
+    );
     const provider = new YouProvider(() => '');
     await provider.search('local llm news', {maxResults: 3});
     const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
-    expect(url).toBe(
-      'https://api.you.com/v1/agents/search?query=local%20llm%20news&count=3',
-    );
-    expect(init.method).toBe('GET');
+    expect(url).toBe('https://api.you.com/mcp/free');
+    expect(init.method).toBe('POST');
+    expect(init.headers['Content-Type']).toBe('application/json');
     expect(init.headers['X-API-Key']).toBeUndefined();
+    expect(JSON.parse(init.body)).toEqual({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name: 'you-search',
+        arguments: {query: 'local llm news', count: 3},
+      },
+    });
   });
 
-  it('uses the keyed Search API with X-API-Key when a key is set', async () => {
+  it('uses the authenticated POST Search API when a key is set', async () => {
     (global.fetch as jest.Mock).mockReturnValue(okJson({results: {web: []}}));
     const provider = new YouProvider(() => ' secret ');
     await provider.search('q', {maxResults: 5});
     const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
-    expect(url).toBe('https://ydc-index.io/v1/search?query=q&count=5');
+    expect(url).toBe('https://ydc-index.io/v1/search');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({query: 'q', count: 5});
     expect(init.headers['X-API-Key']).toBe('secret');
   });
 
   it('appends the You.com attribution token to the app User-Agent', async () => {
-    (global.fetch as jest.Mock).mockReturnValue(okJson({results: {web: []}}));
+    (global.fetch as jest.Mock).mockReturnValue(
+      okJson({jsonrpc: '2.0', id: 1, result: {structuredContent: {results: {web: []}}}}),
+    );
     const provider = new YouProvider(() => '');
     await provider.search('q', {maxResults: 3});
     const [, init] = (global.fetch as jest.Mock).mock.calls[0];
@@ -55,9 +73,12 @@ describe('YouProvider', () => {
     );
   });
 
-  it('normalizes results.web to SearchHit[] (description, then first snippet)', async () => {
+  it('normalizes keyless MCP search results to SearchHit[]', async () => {
     (global.fetch as jest.Mock).mockReturnValue(
       okJson({
+        jsonrpc: '2.0',
+        id: 1,
+        result: {structuredContent: {
         results: {
           web: [
             {
@@ -75,6 +96,7 @@ describe('YouProvider', () => {
             },
           ],
         },
+        }},
       }),
     );
     const provider = new YouProvider(() => '');
@@ -93,15 +115,19 @@ describe('YouProvider', () => {
   it('returns [] when there are no web hits', async () => {
     const provider = new YouProvider(() => '');
     for (const body of [{results: {}}, {results: {web: []}}]) {
-      (global.fetch as jest.Mock).mockReturnValue(okJson(body));
+      (global.fetch as jest.Mock).mockReturnValue(
+        okJson({jsonrpc: '2.0', id: 1, result: {structuredContent: body}}),
+      );
       await expect(provider.search('q', {maxResults: 3})).resolves.toEqual([]);
     }
   });
 
-  it('throws when the body is not a results envelope', async () => {
+  it('throws when the MCP body is not a results envelope', async () => {
     const provider = new YouProvider(() => '');
     for (const body of [null, {}, {results: {web: 'nope'}}]) {
-      (global.fetch as jest.Mock).mockReturnValue(okJson(body));
+      (global.fetch as jest.Mock).mockReturnValue(
+        okJson({jsonrpc: '2.0', id: 1, result: {structuredContent: body}}),
+      );
       await expect(provider.search('q', {maxResults: 3})).rejects.toThrow(
         /^unexpected response$/,
       );

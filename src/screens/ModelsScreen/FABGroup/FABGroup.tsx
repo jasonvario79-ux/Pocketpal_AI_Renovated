@@ -50,7 +50,9 @@ export const FABGroup: React.FC<FABGroupProps> = ({
   const onStateChange = ({open: isOpen}) => setOpen(isOpen);
 
   const actions = useMemo(() => {
-    const items = localOnly ? [] : [
+    const items = localOnly
+      ? []
+      : [
       {
         testID: 'hf-fab',
         icon: HFIcon,
@@ -81,7 +83,7 @@ export const FABGroup: React.FC<FABGroupProps> = ({
           onAddRemoteModel();
         },
       },
-    ];
+        ];
     if (localOnly) {
       items.push({
         testID: 'local-fab',

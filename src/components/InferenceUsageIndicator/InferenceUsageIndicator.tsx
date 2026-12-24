@@ -24,7 +24,8 @@ export const InferenceUsageIndicator: React.FC = observer(() => {
 
   const contextLimit =
     modelStore.activeContextSettings?.n_ctx ??
-    modelStore.activeModelCaps.effectiveContextLength;
+    modelStore.activeModelCaps.effectiveContextLength ??
+    modelStore.activeModel?.ggufMetadata?.context_length;
   const promptTokens = snapshot?.used;
   const completedOutput = snapshot?.tokensPredicted;
   const outputTokens = isGenerating ? liveOutput : completedOutput;
@@ -34,6 +35,7 @@ export const InferenceUsageIndicator: React.FC = observer(() => {
       : promptTokens + completedOutput;
   const percentage =
     lastTurnContext !== undefined &&
+    contextLimit !== undefined &&
     Number.isFinite(contextLimit) &&
     contextLimit > 0
       ? Math.min(100, (lastTurnContext / contextLimit) * 100)
@@ -45,7 +47,9 @@ export const InferenceUsageIndicator: React.FC = observer(() => {
 
   const summary = isGenerating
     ? 'Live · ~' + formatCount(liveOutput) + ' output chunks'
-    : lastTurnContext !== undefined && contextLimit > 0
+    : lastTurnContext !== undefined &&
+        contextLimit !== undefined &&
+        contextLimit > 0
       ? 'Last turn · ' +
         formatCount(lastTurnContext) +
         ' / ' +

@@ -22,6 +22,13 @@ describe('Pal Templates', () => {
         useAIPrompt: false,
         parameters: {},
         parameterSchema: ASSISTANT_SCHEMA,
+        pact: {
+          talents: [
+            {name: 'web_search', necessity: 'optional'},
+            {name: 'read_url', necessity: 'optional'},
+            {name: 'document_generator', necessity: 'optional'},
+          ],
+        },
         source: 'local',
         capabilities: {},
       });

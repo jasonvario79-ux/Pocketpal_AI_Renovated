@@ -166,7 +166,6 @@ export const fetchText = async (
   return text.length > MAX_BODY_BYTES ? text.slice(0, MAX_BODY_BYTES) : text;
 };
 
-
 /**
  * Streamable HTTP JSON-RPC endpoints may return either a JSON response or an
  * SSE message envelope. RN fetch buffers the body, so parse both forms while

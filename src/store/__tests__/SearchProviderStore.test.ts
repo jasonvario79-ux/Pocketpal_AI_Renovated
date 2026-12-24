@@ -27,9 +27,9 @@ describe('SearchProviderStore', () => {
   };
 
   describe('initial state', () => {
-    it('defaults to brave, result count 5, no consent', async () => {
+    it('defaults to You.com, result count 5, no consent', async () => {
       const store = await newStore();
-      expect(store.activeProviderId).toBe('brave');
+      expect(store.activeProviderId).toBe('you');
       expect(store.resultCount).toBe(5);
       expect(store.hasConsentedToSearch).toBe(false);
     });
@@ -146,7 +146,7 @@ describe('SearchProviderStore', () => {
       const store = await newStore();
       store.activeProviderId = 'parallel'; // gated; only reachable via stale storage
       store.normalizeHydratedPrefs();
-      expect(store.activeProviderId).toBe('brave');
+      expect(store.activeProviderId).toBe('you');
     });
 
     it('clamps a persisted out-of-range result count', async () => {
@@ -192,6 +192,7 @@ describe('SearchProviderStore', () => {
   describe('isProviderConfigured', () => {
     it('is false with no key and true once the active provider has a key', async () => {
       const store = await newStore();
+      store.setActiveProvider('brave');
       expect(store.isProviderConfigured).toBe(false);
       await store.setKey('brave', 'k'); // the active provider
       expect(store.isProviderConfigured).toBe(true);

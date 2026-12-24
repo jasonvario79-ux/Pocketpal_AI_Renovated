@@ -14,7 +14,6 @@ import {useTheme} from '../../hooks';
 import {FABGroup} from './FABGroup';
 import {ModelCard} from './ModelCard';
 import {createStyles} from './styles';
-import {HFModelSearch} from './HFModelSearch';
 import {ModelAccordion} from './ModelAccordion';
 import {
   DownloadErrorDialog,
@@ -36,7 +35,6 @@ import {ErrorState} from '../../utils/errors';
 export const ModelsScreen: React.FC = observer(() => {
   const l10n = useContext(L10nContext);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [hfSearchVisible, setHFSearchVisible] = useState(false);
   const [isCopyingModel, setIsCopyingModel] = useState(false);
   const [selectedModel, setSelectedModel] = useState<Model | undefined>();
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -564,10 +562,6 @@ export const ModelsScreen: React.FC = observer(() => {
         />
       </Portal>
 
-      {!true && <HFModelSearch
-        visible={hfSearchVisible}
-        onDismiss={() => setHFSearchVisible(false)}
-      />}
       <Snackbar
         testID="copy-model-snackbar"
         visible={isCopyingModel}
@@ -577,7 +571,7 @@ export const ModelsScreen: React.FC = observer(() => {
       </Snackbar>
       <FABGroup
         localOnly
-        onAddHFModel={() => setHFSearchVisible(true)}
+        onAddHFModel={() => {}}
         onAddLocalModel={handleAddLocalModel}
         onAddRemoteModel={handleAddRemoteModel}
         onManageServers={handleManageServers}

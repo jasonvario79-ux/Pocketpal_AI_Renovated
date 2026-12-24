@@ -14,10 +14,10 @@ const nativeName = activity.match(
 )?.[1];
 
 if (!app.name || !nativeName || app.name !== nativeName) {
-  console.error(
-    'Android launch mismatch: app.json registers "' + app.name +
-      '", MainActivity requests "' + nativeName + '".',
-  );
+  console.error('Android launch mismatch.', {
+    appJsonComponent: app.name,
+    mainActivityComponent: nativeName,
+  });
   process.exit(1);
 }
 if (!index.includes('AppRegistry.registerComponent(appName, () => App)')) {

@@ -248,7 +248,7 @@ describe('PalStore', () => {
       expect(palRepository.createPal).not.toHaveBeenCalled();
     });
 
-    it('preserves an existing Pip record (including defaultModel) on re-init', async () => {
+    it('migrates an existing seeded Pip without changing its model or custom tools', async () => {
       const boundModel = {
         id: 'some-bound-model',
         name: 'Some Bound Model',
@@ -268,6 +268,8 @@ describe('PalStore', () => {
       runInAction(() => {
         palStore.pals = [existingPip];
       });
+      // Simulate an install upgraded from a release that already set the seed key.
+      await AsyncStorage.setItem('PalStore.builtin.Pip.seeded', 'true');
 
       await callInitializePipPal();
 

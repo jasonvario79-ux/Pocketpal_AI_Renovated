@@ -92,6 +92,7 @@ jobs:
       - name: Verify font registration
         run: node scripts/verify-fonts.js
 
+      # Keep the JavaScript AppRegistry key and MainActivity component name in sync.
       - name: Verify Android launch component registration
         run: node scripts/verify-android-entrypoint.js
 

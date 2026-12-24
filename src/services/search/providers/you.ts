@@ -184,7 +184,11 @@ export class YouProvider implements SearchProvider {
       throw error;
     }
 
-    const web = data?.results?.web;
+    const results = data?.results;
+    if (!results || typeof results !== 'object') {
+      throw new Error('unexpected response');
+    }
+    const web = results.web ?? [];
     if (!Array.isArray(web)) {
       throw new Error('unexpected response');
     }

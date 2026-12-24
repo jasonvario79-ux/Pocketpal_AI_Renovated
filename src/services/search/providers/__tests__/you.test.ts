@@ -38,6 +38,9 @@ describe('YouProvider', () => {
     expect(url).toBe('https://api.you.com/mcp/free');
     expect(init.method).toBe('POST');
     expect(init.headers['Content-Type']).toBe('application/json');
+    expect(init.headers['MCP-Protocol-Version']).toBe('2026-07-28');
+    expect(init.headers['Mcp-Method']).toBe('tools/call');
+    expect(init.headers['Mcp-Name']).toBe('you-search');
     expect(init.headers['X-API-Key']).toBeUndefined();
     expect(JSON.parse(init.body)).toEqual({
       jsonrpc: '2.0',
@@ -46,8 +49,57 @@ describe('YouProvider', () => {
       params: {
         name: 'you-search',
         arguments: {query: 'local llm news', count: 3},
+        _meta: {
+          'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+          'io.modelcontextprotocol/clientInfo': {
+            name: 'pocketpal-lite',
+            version: '1.25.1',
+          },
+          'io.modelcontextprotocol/clientCapabilities': {},
+        },
       },
     });
+  });
+
+  it('reads the matching JSON-RPC result from an SSE stream', async () => {
+    const matchingResponse = {
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        structuredContent: {
+          results: {
+            web: [{title: 'SSE result', url: 'https://example.com/sse'}],
+          },
+        },
+      },
+    };
+    (global.fetch as jest.Mock).mockReturnValue(
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: {get: () => 'text/event-stream'},
+        text: () =>
+          Promise.resolve(
+            [
+              'event: message',
+              'data: ' + JSON.stringify({jsonrpc: '2.0', id: 2, method: 'notifications/progress'}),
+              '',
+              'event: message',
+              'data: ' + JSON.stringify(matchingResponse),
+              '',
+            ].join('\\n'),
+          ),
+      }),
+    );
+
+    const provider = new YouProvider(() => '');
+    await expect(provider.search('q', {maxResults: 3})).resolves.toEqual([
+      {
+        title: 'SSE result',
+        url: 'https://example.com/sse',
+        snippet: '',
+      },
+    ]);
   });
 
   it('uses the authenticated POST Search API when a key is set', async () => {

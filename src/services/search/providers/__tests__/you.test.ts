@@ -82,7 +82,12 @@ describe('YouProvider', () => {
           Promise.resolve(
             [
               'event: message',
-              'data: ' + JSON.stringify({jsonrpc: '2.0', id: 2, method: 'notifications/progress'}),
+              'data: ' +
+                JSON.stringify({
+                  jsonrpc: '2.0',
+                  id: 2,
+                  method: 'notifications/progress',
+                }),
               '',
               'event: message',
               'data: ' + JSON.stringify(matchingResponse),

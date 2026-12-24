@@ -879,16 +879,20 @@ class PalStore {
         p => p.name === 'Pip' && p.source === 'local',
       );
       if (existing) {
-        // Lite defaults expose the built-in on-device tools on the general assistant.
-        if (!existing.pact?.talents?.length) {
+        // Merge Lite tools into the existing assistant without removing any
+        // talents the user already configured on Pip.
+        const defaultTalents = [
+          {name: 'web_search', necessity: 'optional' as const},
+          {name: 'read_url', necessity: 'optional' as const},
+          {name: 'document_generator', necessity: 'optional' as const},
+        ];
+        const existingTalents = existing.pact?.talents ?? [];
+        const missingTalents = defaultTalents.filter(
+          talent => !existingTalents.some(current => current.name === talent.name),
+        );
+        if (missingTalents.length > 0) {
           await this.updatePal(existing.id, {
-            pact: {
-              talents: [
-                {name: 'web_search', necessity: 'optional'},
-                {name: 'read_url', necessity: 'optional'},
-                {name: 'document_generator', necessity: 'optional'},
-              ],
-            },
+            pact: {talents: [...existingTalents, ...missingTalents]},
           });
         }
         await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');

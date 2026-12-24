@@ -888,7 +888,10 @@ class PalStore {
         ];
         const existingTalents = existing.pact?.talents ?? [];
         const missingTalents = defaultTalents.filter(
-          talent => !existingTalents.some(current => current.name === talent.name),
+          talent =>
+            !existingTalents.some(
+              current => current.name === talent.name,
+            ),
         );
         if (missingTalents.length > 0) {
           await this.updatePal(existing.id, {

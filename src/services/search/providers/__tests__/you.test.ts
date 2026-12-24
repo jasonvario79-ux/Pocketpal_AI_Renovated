@@ -87,7 +87,7 @@ describe('YouProvider', () => {
               'event: message',
               'data: ' + JSON.stringify(matchingResponse),
               '',
-            ].join('\\n'),
+            ].join('\n'),
           ),
       }),
     );

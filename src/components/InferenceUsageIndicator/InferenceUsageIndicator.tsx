@@ -88,7 +88,9 @@ export const InferenceUsageIndicator: React.FC = observer(() => {
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>
-              {isGenerating ? 'Output chunks this run (live)' : 'Last output tokens'}
+              {isGenerating
+                ? 'Output chunks this run (live)'
+                : 'Last output tokens'}
             </Text>
             <Text style={styles.value}>{formatCount(outputTokens)}</Text>
           </View>
@@ -98,7 +100,9 @@ export const InferenceUsageIndicator: React.FC = observer(() => {
                 <Text style={styles.label}>Last turn context usage</Text>
                 <Text style={styles.value}>
                   {formatCount(lastTurnContext)} / {formatCount(contextLimit)}
-                  {percentage !== undefined ? ' · ' + percentage.toFixed(1) + '%' : ''}
+                  {percentage !== undefined
+                    ? ' · ' + percentage.toFixed(1) + '%'
+                    : ''}
                 </Text>
               </View>
               {percentage !== undefined && (

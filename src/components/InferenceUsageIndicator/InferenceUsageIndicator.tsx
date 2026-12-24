@@ -14,7 +14,9 @@ const formatCount = (value: number | undefined): string =>
     ? '—'
     : Math.max(0, Math.round(value)).toLocaleString();
 
-export const InferenceUsageIndicator: React.FC = observer(() => {
+export const InferenceUsageIndicator: React.FC<{
+  onIncreaseContext?: () => void;
+}> = observer(({onIncreaseContext}) => {
   const [expanded, setExpanded] = useState(false);
   const theme = useTheme();
   const styles = createStyles(theme);
@@ -123,6 +125,17 @@ export const InferenceUsageIndicator: React.FC = observer(() => {
                 </View>
               )}
             </>
+          )}
+          {onIncreaseContext && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={onIncreaseContext}
+              style={styles.contextAction}
+              testID="usage-increase-context">
+              <Text style={styles.contextActionText}>
+                Increase context window
+              </Text>
+            </Pressable>
           )}
           <Text style={styles.footnote}>
             Live count is streamed output chunks, not an exact tokenizer count.

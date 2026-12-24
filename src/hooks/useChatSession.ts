@@ -974,7 +974,7 @@ export const useChatSession = (
 
         switch (event.type) {
           case 'run_started':
-            chatSessionStore.setLiveOutputTokenCount(0);
+            chatSessionStore.setLiveOutputTokenCount?.(0);
             toolCallTokensRaw = 0;
             if (!runUi.isStopped()) {
               chatSessionStore.setToolCallTokenCount(0);
@@ -990,8 +990,8 @@ export const useChatSession = (
             }
             break;
           case 'token':
-            chatSessionStore.setLiveOutputTokenCount(
-              chatSessionStore.liveOutputTokenCount + 1,
+            chatSessionStore.setLiveOutputTokenCount?.(
+              (chatSessionStore.liveOutputTokenCount ?? 0) + 1,
             );
             if (event.delta.toolCalls && event.delta.toolCalls.length > 0) {
               toolCallTokensRaw += 1;
